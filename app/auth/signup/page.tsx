@@ -2,12 +2,12 @@
 
 import Link from 'next/link';
 import { useRouter, useSearchParams } from 'next/navigation';
-import { FormEvent, useState } from 'react';
+import { FormEvent, Suspense, useState } from 'react';
 import type { Lang } from '@/lib/i18n';
 import { supabaseBrowser } from '@/lib/supabase-browser';
 import { getAuthErrorMessage } from '@/lib/auth';
 
-export default function Signup() {
+function SignupContent() {
   const router = useRouter();
   const searchParams = useSearchParams();
   const lang: Lang = searchParams.get('lang') === 'en' ? 'en' : 'ar';
@@ -90,5 +90,13 @@ export default function Signup() {
         </form>
       </div>
     </main>
+  );
+}
+
+export default function Signup() {
+  return (
+    <Suspense fallback={<main className="min-h-screen p-8">Loading...</main>}>
+      <SignupContent />
+    </Suspense>
   );
 }

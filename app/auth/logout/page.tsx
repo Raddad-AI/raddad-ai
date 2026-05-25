@@ -2,11 +2,11 @@
 
 import Link from 'next/link';
 import { useRouter, useSearchParams } from 'next/navigation';
-import { useEffect, useState } from 'react';
+import { Suspense, useEffect, useState } from 'react';
 import type { Lang } from '@/lib/i18n';
 import { supabaseBrowser } from '@/lib/supabase-browser';
 
-export default function Logout() {
+function LogoutContent() {
   const router = useRouter();
   const searchParams = useSearchParams();
   const lang: Lang = searchParams.get('lang') === 'en' ? 'en' : 'ar';
@@ -30,5 +30,13 @@ export default function Logout() {
         <Link href={`/?lang=${lang}`} className="mt-8 inline-block rounded-2xl bg-brand-600 px-6 py-3 font-bold text-white">{rtl ? 'العودة للصفحة الرئيسية' : 'Back to home'}</Link>
       </div>
     </main>
+  );
+}
+
+export default function Logout() {
+  return (
+    <Suspense fallback={<main className="min-h-screen p-8">Loading...</main>}>
+      <LogoutContent />
+    </Suspense>
   );
 }
