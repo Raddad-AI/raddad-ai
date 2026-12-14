@@ -62,7 +62,7 @@ Modules talk to each other through events (`emit`/`on`), guards (`addGuard`) and
 
 ## Development integration keys
 
-The integration endpoints under `/api/integrations/**` and `/api/email/**` accept development keys that are documented in `/integrations`. In production these keys must be replaced and kept in a secrets vault.
+The integration endpoints under `/api/integrations/**` and `/api/email/**` accept these seeded development keys (stored only as SHA-256 hashes): `dev-hr-key` (scope `hr.events`), `dev-monitoring-key` (`monitoring.events`), `dev-mail-key` (`email.inbound`), `dev-m365-key` (`licenses.sync`). Keys can be rotated from `/integrations`. In production these keys must be replaced and kept in a secrets vault.
 
 ## Outside the MVP scope (to be completed before production)
 

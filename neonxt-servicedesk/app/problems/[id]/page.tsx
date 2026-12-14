@@ -1,6 +1,6 @@
 import Link from "next/link";
 import { notFound, redirect } from "next/navigation";
-import { requireUser, i18n, run, str } from "@/lib/session";
+import { requireUser, i18n, run, str, getLang } from "@/lib/session";
 import { can } from "@/lib/rbac";
 import * as P from "@/lib/modules/problems";
 import { incidents } from "@/lib/modules/incidents";
@@ -12,6 +12,11 @@ import { completeTask, startTask } from "@/lib/modules/tasks";
 import { users, userName } from "@/lib/directory";
 import { fmtDate, label } from "@/lib/i18n";
 import { PageHeader, Card, Badge, KV, Notice, Req, Empty } from "@/components/ui";
+
+/** Success message, resolved at action time (a captured local function cannot be serialized into a server action). */
+function done(m: string) {
+  return getLang() === "ar" ? "تم" : m;
+}
 
 const FLOW = ["Open", "Investigating", "KnownError", "FixVerification", "Closed"];
 
@@ -25,7 +30,6 @@ export default function ProblemDetail({ params }: { params: { id: string } }) {
   const edit = can(user, "problem.manage") && p.status !== "Closed";
   const actions = P.correctiveActions(p.id);
   const staff = users().filter((u) => u.status === "active" && can(u, "task.work"));
-  const done = (m: string) => (lang === "ar" ? "تم" : m);
 
   async function analysis(fd: FormData) { "use server"; await run(back, (u) => P.updateAnalysis(u, params.id, { rootCause: str(fd, "rootCause"), workaround: str(fd, "workaround"), permanentFix: str(fd, "permanentFix"), knownError: fd.get("knownError") === "on" }), done("Saved")); }
   async function linkInc(fd: FormData) { "use server"; await run(back, (u) => P.linkIncident(u, params.id, str(fd, "incidentId")), done("Linked")); }
