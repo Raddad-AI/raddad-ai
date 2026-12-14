@@ -46,7 +46,7 @@ export function createIncident(actor: User, input: { subject: string; descriptio
   const urgency = input.urgency ?? "Medium";
   return createTicket(actor, {
     templateId: "support-incident", subject: input.subject, channel: input.channel ?? "portal", skipAudienceCheck: true,
-    form: { category: input.category ?? "Software", affectedService: input.service ?? (input.ciIds?.[0] ? getCi(input.ciIds[0])?.name : "") ?? "Service", impact, urgency, description: input.description },
+    form: { category: input.category ?? "Software", affectedService: input.service || (input.ciIds?.[0] && getCi(input.ciIds[0])?.name) || "General", impact, urgency, description: input.description },
     extra: { incident: { detectedAt: input.detectedAt ?? nowIso(), affectedCiIds: (input.ciIds ?? []).filter((id) => getCi(id)) } },
   });
 }
@@ -265,10 +265,10 @@ registerDemo("incidents-major", () => {
   const vpnCi = ci("svc-vpn");
   const major = createIncident(u("u-emp1"), { subject: "VPN outage – remote users cannot connect", description: "All remote users disconnected from corporate VPN", category: "Network", service: "VPN", impact: "High", urgency: "High", ciIds: vpnCi ? [vpnCi] : [] });
   const child = createIncident(u("u-emp2"), { subject: "Cannot connect to VPN from Jeddah", description: "VPN client times out", category: "Network", service: "VPN", impact: "Low", urgency: "High", ciIds: vpnCi ? [vpnCi] : [] });
-  assign(u("u-supmgr"), major.id, "u-sp1");
-  transition(u("u-sp1"), major.id, "InProgress");
-  declareMajor(u("u-itmgr"), major.id, { leadId: "u-sp1", ciIds: [ci("fw-ruh-01")].filter(Boolean) as string[], reason: "Company-wide remote access outage" });
+  assign(u("u-infmgr"), major.id, "u-sp3");
+  transition(u("u-sp3"), major.id, "InProgress");
+  declareMajor(u("u-itmgr"), major.id, { leadId: "u-sp3", ciIds: [ci("fw-ruh-01")].filter(Boolean) as string[], reason: "Company-wide remote access outage" });
   linkChild(u("u-itmgr"), major.id, child.id);
-  stakeholderUpdate(u("u-sp1"), major.id, "Firewall VPN gateway unresponsive; failover in progress. Next update in 30 minutes.");
-  addComment(u("u-sp1"), major.id, "Investigating firewall cluster (internal).", "internal");
+  stakeholderUpdate(u("u-sp3"), major.id, "Firewall VPN gateway unresponsive; failover in progress. Next update in 30 minutes.");
+  addComment(u("u-sp3"), major.id, "Investigating firewall cluster (internal).", "internal");
 });

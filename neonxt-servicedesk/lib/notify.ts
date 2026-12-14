@@ -8,6 +8,7 @@ import { nowIso } from "./clock";
 import type { Notification } from "./types";
 import { getUser } from "./directory";
 import { getSettings } from "./settings";
+import { query } from "./registry";
 
 export function notify(
   toUserIds: (string | undefined)[],
@@ -21,6 +22,7 @@ export function notify(
   const out: Notification[] = [];
   for (const uid of ids) {
     for (const ch of channels) {
+      if (ch !== "inapp" && query("notify.channelAllowed", event, ch) === false) continue;
       const n: Notification = {
         id: nextId("NTF", 7),
         channel: ch,

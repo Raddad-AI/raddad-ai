@@ -69,3 +69,11 @@ The integration endpoints under `/api/integrations/**` and `/api/email/**` accep
 - Real SSO, PostgreSQL storage instead of JSON, and object storage for attachments.
 - Real connections to Exchange/Graph, Teams, the HR system, monitoring tools and license providers. The MVP simulates them through the same interfaces.
 - Load and penetration testing as required by the go-live gate (§16).
+
+## Deploying to Vercel (demo)
+
+1. In Vercel: **Add New → Project → Import** the `raddad-ai` GitHub repository.
+2. Set **Root Directory** to `neonxt-servicedesk` (framework: Next.js, detected automatically).
+3. Deploy the `claude/magical-mccarthy-n9tw6x` branch (or merge it first).
+
+On Vercel the data store lives in `/tmp/neonxt-data` (override with `SD_DATA_DIR`). Serverless instances are ephemeral, so demo data is re-seeded on cold starts and may differ between instances — fine for a demo, not for production (use PostgreSQL there). Background jobs can be run on demand from `/admin/jobs`.

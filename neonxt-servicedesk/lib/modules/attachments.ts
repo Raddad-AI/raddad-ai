@@ -5,14 +5,14 @@
  */
 import fs from "fs";
 import path from "path";
-import { col, find, nextId, persist } from "../db";
+import { col, find, nextId, persist, DATA_DIR } from "../db";
 import { nowIso } from "../clock";
 import { audit } from "../audit";
 import { fail } from "../errors";
 import { getSettings } from "../settings";
 import type { Attachment, User } from "../types";
 
-const DIR = () => path.join(process.cwd(), "data", "uploads");
+const DIR = () => path.join(DATA_DIR, "uploads");
 const g = globalThis as any;
 g.__sdAttachmentViewers ??= {} as Record<string, (u: User, id: string) => boolean>;
 
