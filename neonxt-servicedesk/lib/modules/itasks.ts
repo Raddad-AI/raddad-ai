@@ -59,17 +59,13 @@ export function getTask(id: string) {
 // ---------------------------------------------------------------- generic task actions (all modules)
 /** Start a task and let modules react (e.g. HR revokes licenses when the revoke task starts). */
 export function startWorkTask(actor: User, id: string) {
-  startTask(actor, id);
-  const t = getTask(id)!;
-  emit("task.started", { task: t, actorId: actor.id });
-  return t;
+  startTask(actor, id); // core emits "task.started"
+  return getTask(id)!;
 }
 /** Complete a task after module guards (HR wipe approval, worklog requirement, project children…). */
 export function completeWorkTask(actor: User, id: string, evidence?: string, checklistDone?: boolean[]) {
-  const t = getTask(id) ?? fail("المهمة غير موجودة", "Task not found");
-  runGuards("task.complete", { task: t, actor, evidence });
-  completeTask(actor, id, evidence, checklistDone);
-  return t;
+  completeTask(actor, id, evidence, checklistDone); // core runs "task.complete" guards
+  return getTask(id)!;
 }
 export function setAppointment(actor: User, id: string, at: string) {
   const t = getTask(id) ?? fail("المهمة غير موجودة", "Task not found");

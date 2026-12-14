@@ -8,7 +8,7 @@ import { nowIso } from "../clock";
 import { audit } from "../audit";
 import { can, hasRole } from "../rbac";
 import { fail } from "../errors";
-import { emit } from "../hooks";
+import { emit, runGuards } from "../hooks";
 import { notify } from "../notify";
 import { isTeamMember, getTeam } from "../directory";
 import type { Task, User } from "../types";
@@ -59,6 +59,7 @@ export function startTask(actor: User, id: string) {
   t.assigneeId ??= actor.id;
   persist();
   audit(actor.id, "task.start", "task", t.id);
+  emit("task.started", { task: t, actorId: actor.id });
 }
 
 export function toggleChecklist(actor: User, id: string, index: number, done: boolean) {
@@ -74,6 +75,7 @@ export function completeTask(actor: User, id: string, evidence?: string, checkli
   if (!canWorkTask(actor, t)) fail("ليست لديك صلاحية على هذه المهمة", "Not authorized for this task");
   if (t.status === "Blocked") fail("المهمة محجوبة بانتظار مهام سابقة", "Task is blocked by dependencies");
   if (t.status === "Done" || t.status === "Cancelled") fail("المهمة منتهية", "Task already finished");
+  runGuards("task.complete", { task: t, actor, evidence });
   if (checklistDone) checklistDone.forEach((d, i) => t.checklist[i] && (t.checklist[i].done = d));
   if (t.checklist.some((c) => !c.done)) fail("يجب إكمال جميع بنود قائمة التحقق", "All checklist items must be completed");
   if (evidence?.trim()) t.evidence = evidence.trim();

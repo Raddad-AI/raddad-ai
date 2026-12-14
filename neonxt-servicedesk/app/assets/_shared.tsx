@@ -27,3 +27,7 @@ export function qs(f: Record<string, string | undefined>, extra: Record<string, 
 export function lines(s: string) {
   return s.split(/[\n,]/).map((x) => x.trim()).filter(Boolean);
 }
+import { i18n } from "@/lib/session";
+/** Translation for use inside server actions (avoids capturing non-serializable closures). */
+export const tr = (ar: string, en: string) => i18n().t(ar, en);
+export const curLang = () => i18n().lang;
