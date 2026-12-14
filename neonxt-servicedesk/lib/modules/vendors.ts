@@ -369,9 +369,6 @@ export function createPurchase(actor: User, input: { kind: Purchase["kind"]; des
   const erp = input.erp ? cleanErp(input.erp) : {};
   const p = newPurchase(actor.id, input);
   p.erp = { ...erp };
-  // a purchase approved in the request's own approval flow carries that approval
-  const t = getTicket(input.ticketId ?? "");
-  if (t && t.approvalState === "approved") p.status = "approved";
   persist();
   return p;
 }
