@@ -178,6 +178,7 @@ export function saveContract(actor: User, input: Partial<Contract> & { vendorId:
   contracts().push(c);
   persist();
   audit(actor.id, "contract.create", "contract", c.id, { after: c });
+  query("licenses.refreshTemplates", actor); // renewal request form lists active contracts
   return c;
 }
 const ERP_KEYS: (keyof ErpRefs)[] = ["prRef", "prStatus", "poRef", "poStatus", "invoiceRef", "invoiceStatus", "paymentRef", "paymentStatus"];
@@ -266,6 +267,8 @@ addGuard("ticket.create", "vendors", ({ ticket }: { ticket: Ticket }) => {
     if (openDecision(c)) fail("تم تسجيل قرار التجديد لهذه الدورة مسبقًا", "A renewal decision is already recorded for this cycle");
     if (ticket.formData.decision !== "cancel" && !(Number(ticket.formData.newQuantity) >= 0)) fail("الكمية الجديدة مطلوبة", "New quantity is required");
     const usage = contractUsage(c.id);
+    if (ticket.formData.decision !== "cancel" && usage[0] && Number(ticket.formData.newQuantity) < usage[0].assigned)
+      fail(`لا يمكن خفض الكمية تحت المقاعد المخصصة (${usage[0].assigned})`, `New quantity cannot be below assigned seats (${usage[0].assigned})`);
     ticket.formData.estimatedCost = Math.round(usage.reduce((a, u) => a + u.monthlyCost * 12, 0));
     ticket.formData.unassignedSeats = usage.reduce((a, u) => a + u.unassigned, 0);
   }
