@@ -17,7 +17,7 @@ export interface DbShape {
 }
 
 /** Data directory: SD_DATA_DIR, else /tmp on Vercel (read-only bundle), else ./data. */
-export const DATA_DIR = process.env.SD_DATA_DIR || (process.env.VERCEL ? "/tmp/neonxt-data" : path.join(process.cwd(), "data"));
+export const DATA_DIR = process.env.SD_DATA_DIR || (process.env.VERCEL || process.env.NETLIFY || process.env.AWS_LAMBDA_FUNCTION_NAME ? "/tmp/neonxt-data" : path.join(process.cwd(), "data"));
 const FILE = path.join(DATA_DIR, "db.json");
 const g = globalThis as any;
 const memoryOnly = () => process.env.SD_DB_MEMORY === "1";

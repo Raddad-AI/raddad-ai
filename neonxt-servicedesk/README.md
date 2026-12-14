@@ -77,3 +77,9 @@ The integration endpoints under `/api/integrations/**` and `/api/email/**` accep
 3. Deploy the `claude/magical-mccarthy-n9tw6x` branch (or merge it first).
 
 On Vercel the data store lives in `/tmp/neonxt-data` (override with `SD_DATA_DIR`). Serverless instances are ephemeral, so demo data is re-seeded on cold starts and may differ between instances — fine for a demo, not for production (use PostgreSQL there). Background jobs can be run on demand from `/admin/jobs`.
+
+## Deploying to Netlify (free tier)
+
+Live demo: https://neonxt-servicedesk.netlify.app
+
+`netlify.toml` builds with `npm run build` and the official `@netlify/plugin-nextjs` runtime. Connect the repository in Netlify with **Base directory** `neonxt-servicedesk`, or deploy manually with the Netlify CLI from this folder. On Netlify the data store lives in `/tmp/neonxt-data` (ephemeral, re-seeded on cold starts) — demo only.
