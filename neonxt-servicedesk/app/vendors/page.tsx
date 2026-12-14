@@ -10,14 +10,14 @@ export default function VendorsPage({ searchParams }: { searchParams: { edit?: s
   const manage = can(user, "vendor.manage");
   const editing = vendors().find((v) => v.id === searchParams.edit);
   async function save(fd: FormData) {
-    "use server";
+    "use server"; const { t } = i18n();
     await run("/vendors", (u) => {
       saveVendor(u, { id: str(fd, "id") || undefined, name: str(fd, "name"), nameAr: str(fd, "nameAr"), kind: str(fd, "kind"), contactName: str(fd, "contactName"), email: str(fd, "email"), phone: str(fd, "phone") });
       return "/vendors";
     }, t("تم الحفظ", "Saved"));
   }
   async function toggle(fd: FormData) {
-    "use server";
+    "use server"; const { t } = i18n();
     await run("/vendors", (u) => setVendorActive(u, str(fd, "id"), str(fd, "active") === "1"), t("تم", "Done"));
   }
   return (

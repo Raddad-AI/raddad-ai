@@ -11,7 +11,7 @@ export default function ContractsPage() {
   const user = requireUser("vendor.view");
   const { t, lang, calendar } = i18n();
   async function create(fd: FormData) {
-    "use server";
+    "use server"; const { t } = i18n();
     await run("/vendors/contracts", (u) => {
       const c = saveContract(u, { vendorId: str(fd, "vendorId"), title: str(fd, "title"), number: str(fd, "number"), ownerId: str(fd, "ownerId"), startDate: str(fd, "startDate"), endDate: str(fd, "endDate"),
         renewalDate: str(fd, "renewalDate") || undefined, billingCycle: str(fd, "billingCycle") as any, currency: str(fd, "currency") || "SAR", noticeDays: num(fd, "noticeDays"),
@@ -20,7 +20,7 @@ export default function ContractsPage() {
     }, t("تم إنشاء العقد", "Contract created"));
   }
   async function runJob() {
-    "use server";
+    "use server"; const { t } = i18n();
     await run("/vendors/contracts", () => renewalJob(), t("تم تقييم مواعيد التجديد", "Renewal dates evaluated"));
   }
   const list = [...contracts()].sort((a, b) => a.renewalDate.localeCompare(b.renewalDate));

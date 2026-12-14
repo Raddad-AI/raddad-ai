@@ -15,6 +15,7 @@ export default function SettingsPage() {
   const s = getSettings();
   async function save(fd: FormData) {
     "use server";
+    const { t } = i18n();
     await run("/admin/settings", (u) =>
       updateSettings(u, {
         reopenWindowDays: num(fd, "reopenWindowDays"), maxReopens: num(fd, "maxReopens"), autoCloseResolvedDays: num(fd, "autoCloseResolvedDays"),
@@ -28,10 +29,12 @@ export default function SettingsPage() {
   }
   async function retention() {
     "use server";
+    const { t } = i18n();
     await run("/admin/settings", () => { runRetention(); }, t("تم تشغيل فحص الاحتفاظ", "Retention check executed"));
   }
   async function decide(fd: FormData) {
     "use server";
+    const { t } = i18n();
     await run("/admin/settings", (u) => decideRetention(u, str(fd, "id"), str(fd, "status") as any), t("تم", "Done"));
   }
   const flags = retentionFlags().filter((f) => f.status === "pending_archive");

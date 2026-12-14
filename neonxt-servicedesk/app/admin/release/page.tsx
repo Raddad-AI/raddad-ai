@@ -14,10 +14,12 @@ export default function Release() {
 
   async function create(fd: FormData) {
     "use server";
+    const { t } = i18n();
     await run("/admin/release", (u) => createRelease(u, str(fd, "version"), str(fd, "rollbackPlan")), t("تم إنشاء الإصدار المرشح", "Release candidate created"));
   }
   async function autoSecurity(fd: FormData) {
     "use server";
+    const { t } = i18n();
     await run("/admin/release", (u) => {
       const r = runSecurityChecks(u);
       recordReleaseTest(u, "security", r.passed && str(fd, "pentest") === "1", `${str(fd, "notes") || "automated checks"} · ${r.checks.filter((c) => c.ok).length}/${r.checks.length} automated checks passed${str(fd, "pentest") === "1" ? " · pentest evidence confirmed" : " · pentest evidence missing"}`, r);
@@ -25,6 +27,7 @@ export default function Release() {
   }
   async function drill(fd: FormData) {
     "use server";
+    const { t } = i18n();
     await run("/admin/release", (u) => {
       const r = recoveryDrill(u);
       recordReleaseTest(u, "recovery", r.passed, `${str(fd, "notes") || "snapshot restore drill"} · ${r.counts.length} collections, ${r.bytes} bytes${r.error ? ` · ${r.error}` : ""}`, r);
@@ -32,14 +35,17 @@ export default function Release() {
   }
   async function manualFail(fd: FormData) {
     "use server";
+    const { t } = i18n();
     await run("/admin/release", (u) => recordReleaseTest(u, str(fd, "kind") as any, false, str(fd, "notes")), t("تم تسجيل الإخفاق", "Failure recorded"));
   }
   async function approve(fd: FormData) {
     "use server";
+    const { t } = i18n();
     await run("/admin/release", (u) => approveRelease(u, str(fd, "id"), str(fd, "notes")), t("تم اعتماد الإطلاق", "Release approved"));
   }
   async function advance(fd: FormData) {
     "use server";
+    const { t } = i18n();
     await run("/admin/release", (u) => advanceRelease(u, str(fd, "id"), str(fd, "to") as any, str(fd, "note")), t("تم التحديث", "Updated"));
   }
   const lastRecovery = releaseTests().slice().reverse().find((x) => x.kind === "recovery" && x.details?.counts);

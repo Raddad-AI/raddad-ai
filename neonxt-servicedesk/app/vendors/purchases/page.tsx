@@ -11,7 +11,7 @@ export default function PurchasesPage() {
   const user = requireUser("vendor.view");
   const { t, lang, calendar } = i18n();
   async function create(fd: FormData) {
-    "use server";
+    "use server"; const { t } = i18n();
     await run("/vendors/purchases", (u) => {
       const p = createPurchase(u, { kind: str(fd, "kind") as any, description: str(fd, "description"), planId: str(fd, "planId") || undefined, quantity: num(fd, "quantity"), ticketId: str(fd, "ticketId") || undefined, vendorId: str(fd, "vendorId") || undefined, erp: { prRef: str(fd, "prRef") } });
       return `/vendors/purchases/${p.id}`;

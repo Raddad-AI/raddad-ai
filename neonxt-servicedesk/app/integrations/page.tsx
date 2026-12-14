@@ -33,10 +33,12 @@ export default function Integrations({ searchParams }: { searchParams: { tab?: s
   }
   async function decide(fd: FormData) {
     "use server";
+    const { t } = i18n();
     await run("/integrations?tab=email", (u) => I.decideReviewEmail(u, str(fd, "id"), str(fd, "decision") as any, str(fd, "beneficiaryId") || undefined), t("تم", "Done"));
   }
   async function newClient(fd: FormData) {
     "use server";
+    const { t } = i18n();
     await run("/integrations?tab=clients", (u) => {
       const { client, apiKey } = I.createClient(u, { name: str(fd, "name"), scopes: fd.getAll("scopes").map(String) });
       flash("ok", `${client.name}: ${t("مفتاح API (يُعرض مرة واحدة فقط)", "API key (shown once only)")}: ${apiKey}`);
@@ -44,6 +46,7 @@ export default function Integrations({ searchParams }: { searchParams: { tab?: s
   }
   async function rotate(fd: FormData) {
     "use server";
+    const { t } = i18n();
     await run("/integrations?tab=clients", (u) => {
       const key = I.rotateKey(u, str(fd, "id"));
       flash("ok", `${t("المفتاح الجديد (يُعرض مرة واحدة فقط)", "New key (shown once only)")}: ${key}`);
@@ -51,18 +54,22 @@ export default function Integrations({ searchParams }: { searchParams: { tab?: s
   }
   async function toggle(fd: FormData) {
     "use server";
+    const { t } = i18n();
     await run("/integrations?tab=clients", (u) => I.setClientEnabled(u, str(fd, "id"), str(fd, "enabled") === "1"), t("تم الحفظ", "Saved"));
   }
   async function retryLog(fd: FormData) {
     "use server";
+    const { t } = i18n();
     await run("/integrations?tab=logs", (u) => I.retryEventManually(u, str(fd, "id")), t("تمت إعادة المحاولة", "Retried"));
   }
   async function retryNtf(fd: FormData) {
     "use server";
+    const { t } = i18n();
     await run("/integrations?tab=outbox", (u) => I.retryNotification(u, str(fd, "id")), t("تمت إعادة المحاولة", "Retried"));
   }
   async function savePolicy(fd: FormData) {
     "use server";
+    const { t } = i18n();
     await run("/integrations?tab=policy", (u) => {
       const events: Record<string, { email: boolean; teams: boolean }> = {};
       for (const e of I.KNOWN_EVENTS) events[e] = { email: fd.get(`${e}:email`) === "on", teams: fd.get(`${e}:teams`) === "on" };

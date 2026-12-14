@@ -10,7 +10,7 @@ export default function VendorTickets() {
   const user = requireUser("vendor.view");
   const { t, lang, calendar } = i18n();
   async function create(fd: FormData) {
-    "use server";
+    "use server"; const { t } = i18n();
     await run("/vendors/tickets", (u) => {
       const vt = createVendorTicket(u, { vendorId: str(fd, "vendorId"), externalRef: str(fd, "externalRef"), subject: str(fd, "subject"), waiting: str(fd, "waiting") as any,
         linkedTicketIds: str(fd, "linked").split(/[\s,]+/).filter(Boolean) });

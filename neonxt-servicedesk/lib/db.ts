@@ -50,7 +50,7 @@ export function db(): DbShape {
 export function persist() {
   if (memoryOnly()) return;
   fs.mkdirSync(path.dirname(FILE), { recursive: true });
-  const tmp = FILE + ".tmp";
+  const tmp = `${FILE}.${process.pid}.${Date.now()}.${Math.random().toString(36).slice(2)}.tmp`;
   fs.writeFileSync(tmp, JSON.stringify(g.__sdDb));
   fs.renameSync(tmp, FILE);
 }

@@ -17,12 +17,14 @@ export default function Builder({ searchParams }: { searchParams: Record<string,
 
   async function save(fd: FormData) {
     "use server";
+    const { t } = i18n();
     await run(`/reports/builder?${str(fd, "q")}`, (u) => {
       saveReport(u, str(fd, "name"), defFromParams(Object.fromEntries(new URLSearchParams(str(fd, "q")))), str(fd, "shared") === "1");
     }, t("تم حفظ التقرير", "Report saved"));
   }
   async function del(fd: FormData) {
     "use server";
+    const { t } = i18n();
     await run("/reports/builder", (u) => deleteSavedReport(u, str(fd, "id")), t("تم الحذف", "Deleted"));
   }
 

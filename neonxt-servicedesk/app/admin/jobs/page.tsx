@@ -10,6 +10,7 @@ export default function Jobs() {
   const { t, lang, calendar } = i18n();
   async function runAll() {
     "use server";
+    const { t } = i18n();
     await run("/admin/jobs", (u) => {
       const r = runAllJobs(u.id);
       const bad = r.filter((x) => !x.ok);

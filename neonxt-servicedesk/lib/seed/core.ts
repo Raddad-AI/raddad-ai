@@ -27,9 +27,10 @@ export function seedCore(h: DbHelpers) {
     { id: "D-SALES", nameAr: "مبيعات الشركات", nameEn: "Corporate Sales", costCenter: "CC-400" },
     { id: "D-UW", nameAr: "الاكتتاب", nameEn: "Underwriting", costCenter: "CC-410" },
   );
+  let seq = 0;
   const U = (id: string, nameAr: string, nameEn: string, roles: string[], dept: string, extra: Record<string, any> = {}) => ({
     id, username: id.replace("u-", ""), nameAr, nameEn, email: `${id.replace("u-", "")}@bcare.example`,
-    employeeNo: "E" + (1000 + col("users").length + 1), roles, departmentId: dept, branchId: "BR-RUH", teamIds: [],
+    employeeNo: "E" + (1001 + (seq++)), roles, departmentId: dept, branchId: "BR-RUH", teamIds: [],
     jobTitle: extra.jobTitle ?? "Employee", costCenter: "", approverGroups: [], status: "active", hireDate: "2022-01-01", ...extra,
   });
   const users = [

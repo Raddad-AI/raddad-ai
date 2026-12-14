@@ -13,6 +13,7 @@ export default function EditUser({ params }: { params: { id: string } }) {
   if (!u) notFound();
   async function save(fd: FormData) {
     "use server";
+    const { t } = i18n();
     await run(`/admin/users/${params.id}`, (actor) =>
       updateUser(actor, params.id, {
         roles: fd.getAll("roles").map(String) as any,

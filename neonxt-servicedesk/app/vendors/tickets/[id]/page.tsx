@@ -15,11 +15,11 @@ export default function VendorTicketPage({ params }: { params: { id: string } })
   if (!vt) notFound();
   const back = `/vendors/tickets/${vt.id}`;
   async function update(fd: FormData) {
-    "use server";
+    "use server"; const { t } = i18n();
     await run(back, (u) => addVendorTicketUpdate(u, params.id, { from: str(fd, "from") as any, text: str(fd, "text"), status: (str(fd, "status") || undefined) as any }), t("تم التحديث", "Updated"));
   }
   async function link(fd: FormData) {
-    "use server";
+    "use server"; const { t } = i18n();
     await run(back, (u) => linkVendorTicket(u, params.id, str(fd, "ticketId")), t("تم الربط", "Linked"));
   }
   const edit = can(user, "vendor.ticket") && vt.status !== "closed";

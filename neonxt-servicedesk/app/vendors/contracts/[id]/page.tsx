@@ -18,11 +18,11 @@ export default function ContractPage({ params }: { params: { id: string } }) {
   const back = `/vendors/contracts/${c.id}`;
   const manage = can(user, "contract.manage");
   async function erp(fd: FormData) {
-    "use server";
+    "use server"; const { t } = i18n();
     await run(back, (u) => setContractErp(u, params.id, Object.fromEntries(ERP.map(([k]) => [k, str(fd, k)]))), t("تم ربط مراجع ERP", "ERP references linked"));
   }
   async function decide(fd: FormData) {
-    "use server";
+    "use server"; const { t } = i18n();
     await run(back, (u) => {
       const d = recordRenewalDecision(u, params.id, { decision: str(fd, "decision") as any, newQuantity: num(fd, "newQuantity"), noticeDate: str(fd, "noticeDate"), reason: str(fd, "reason") });
       return `/tickets/${d.ticketId}`;

@@ -17,9 +17,9 @@ export default function PurchasePage({ params }: { params: { id: string } }) {
   const p = getPurchase(params.id);
   if (!p) notFound();
   const back = `/vendors/purchases/${p.id}`;
-  async function approve() { "use server"; await run(back, (u) => approvePurchase(u, params.id), t("تم الاعتماد", "Approved")); }
-  async function erp(fd: FormData) { "use server"; await run(back, (u) => setPurchaseErp(u, params.id, Object.fromEntries(ERP.map(([k]) => [k, str(fd, k)]))), t("تم الحفظ", "Saved")); }
-  async function receive(fd: FormData) { "use server"; await run(back, (u) => receivePurchase(u, params.id, { quantity: num(fd, "quantity"), documentRef: str(fd, "documentRef") }), t("تم توثيق الاستلام", "Receipt documented")); }
+  async function approve() { "use server"; const { t } = i18n(); await run(back, (u) => approvePurchase(u, params.id), t("تم الاعتماد", "Approved")); }
+  async function erp(fd: FormData) { "use server"; const { t } = i18n(); await run(back, (u) => setPurchaseErp(u, params.id, Object.fromEntries(ERP.map(([k]) => [k, str(fd, k)]))), t("تم الحفظ", "Saved")); }
+  async function receive(fd: FormData) { "use server"; const { t } = i18n(); await run(back, (u) => receivePurchase(u, params.id, { quantity: num(fd, "quantity"), documentRef: str(fd, "documentRef") }), t("تم توثيق الاستلام", "Receipt documented")); }
   const edit = can(user, "vendor.purchase");
   return (
     <div>

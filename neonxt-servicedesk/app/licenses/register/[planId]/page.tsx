@@ -26,27 +26,27 @@ export default function PlanPage({ params, searchParams }: { params: { planId: s
   const today = new Date().toISOString().slice(0, 10);
 
   async function saveEnt(fd: FormData) {
-    "use server";
+    "use server"; const { t } = i18n();
     await run(back, (u) => L.saveEntitlement(u, { id: str(fd, "id") || undefined, planId: params.planId, contractId: str(fd, "contractId") || undefined, subscriptionNo: str(fd, "subscriptionNo"), quantity: num(fd, "quantity"),
       unitCost: num(fd, "unitCost"), currency: str(fd, "currency"), billingCycle: str(fd, "billingCycle") as any, taxPct: num(fd, "taxPct"), discountPct: num(fd, "discountPct"), startDate: str(fd, "startDate"),
       endDate: str(fd, "endDate") || undefined, usageScope: str(fd, "usageScope"), invoiceRef: str(fd, "invoiceRef") || undefined, documentRef: str(fd, "documentRef") }), t("تم الحفظ", "Saved"));
   }
-  async function suspend(fd: FormData) { "use server"; await run(back, (u) => L.setSuspended(u, str(fd, "id"), str(fd, "s") === "1", str(fd, "reason")), t("تم", "Done")); }
-  async function setKey(fd: FormData) { "use server"; await run(back, (u) => L.setActivationKey(u, str(fd, "id"), str(fd, "key")), t("تم تخزين المفتاح مشفرًا", "Key stored encrypted")); }
-  async function verify(fd: FormData) { "use server"; await run(back, (u) => L.verifyAllocation(u, str(fd, "id"), { source: str(fd, "source"), success: str(fd, "ok") === "1", error: str(fd, "error") }), t("تم", "Done")); }
-  async function confirm(fd: FormData) { "use server"; await run(back, (u) => L.confirmRevoke(u, str(fd, "id"), { source: str(fd, "source"), reusable: fd.get("reusable") === "on" }), t("تم التحقق من الإزالة", "Removal verified")); }
-  async function failRev(fd: FormData) { "use server"; await run(back, (u) => L.failRevoke(u, str(fd, "id"), str(fd, "error")), t("تم تسجيل الفشل", "Failure logged")); }
+  async function suspend(fd: FormData) { "use server"; const { t } = i18n(); await run(back, (u) => L.setSuspended(u, str(fd, "id"), str(fd, "s") === "1", str(fd, "reason")), t("تم", "Done")); }
+  async function setKey(fd: FormData) { "use server"; const { t } = i18n(); await run(back, (u) => L.setActivationKey(u, str(fd, "id"), str(fd, "key")), t("تم تخزين المفتاح مشفرًا", "Key stored encrypted")); }
+  async function verify(fd: FormData) { "use server"; const { t } = i18n(); await run(back, (u) => L.verifyAllocation(u, str(fd, "id"), { source: str(fd, "source"), success: str(fd, "ok") === "1", error: str(fd, "error") }), t("تم", "Done")); }
+  async function confirm(fd: FormData) { "use server"; const { t } = i18n(); await run(back, (u) => L.confirmRevoke(u, str(fd, "id"), { source: str(fd, "source"), reusable: fd.get("reusable") === "on" }), t("تم التحقق من الإزالة", "Removal verified")); }
+  async function failRev(fd: FormData) { "use server"; const { t } = i18n(); await run(back, (u) => L.failRevoke(u, str(fd, "id"), str(fd, "error")), t("تم تسجيل الفشل", "Failure logged")); }
   async function revokeReq(fd: FormData) {
-    "use server";
+    "use server"; const { t } = i18n();
     await run(back, (u) => `/licenses/requests/${L.requestRevoke(u, { assignmentId: str(fd, "id"), transferTo: str(fd, "transferTo") || undefined, effectiveDate: str(fd, "effectiveDate"), reason: str(fd, "reason") }).id}`, t("تم إنشاء الطلب", "Request created"));
   }
   async function changeReq(fd: FormData) {
-    "use server";
+    "use server"; const { t } = i18n();
     await run(back, (u) => `/licenses/requests/${L.requestPlanChange(u, { assignmentId: str(fd, "id"), toPlanId: str(fd, "toPlanId"), effectiveDate: str(fd, "effectiveDate"), reason: str(fd, "reason") }).id}`, t("تم إنشاء الطلب", "Request created"));
   }
-  async function lowUsage(fd: FormData) { "use server"; await run(back, (u) => `/licenses/requests/${L.requestLowUsageRevoke(u, str(fd, "id")).id}`, t("تم إنشاء طلب إلغاء يتطلب موافقة", "Revoke request created (approval required)")); }
+  async function lowUsage(fd: FormData) { "use server"; const { t } = i18n(); await run(back, (u) => `/licenses/requests/${L.requestLowUsageRevoke(u, str(fd, "id")).id}`, t("تم إنشاء طلب إلغاء يتطلب موافقة", "Revoke request created (approval required)")); }
   async function direct(fd: FormData) {
-    "use server";
+    "use server"; const { t } = i18n();
     await run(back, (u) => L.allocateDirect(u, { planId: params.planId, userId: str(fd, "userId") || undefined, assetTag: str(fd, "assetTag") || undefined, reason: str(fd, "reason"), providerRef: str(fd, "providerRef") }), t("تم التخصيص – بانتظار التحقق", "Allocated – pending verification"));
   }
   const otherPlans = L.plans().filter((x) => x.id !== p.id && x.status === "published");
