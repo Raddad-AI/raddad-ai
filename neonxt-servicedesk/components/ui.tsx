@@ -1,110 +1,174 @@
-/** Shared server-safe UI primitives. Keep every page consistent by using these. */
+/**
+ * Neonxt UI primitives (server-safe). Every screen composes these so spacing, type and colour stay consistent.
+ * Design rules: neutral surfaces, one brand ink, colour only carries meaning (status/severity), no decoration.
+ */
 import Link from "next/link";
+import { cookies } from "next/headers";
 import type { ReactNode } from "react";
+import { Icon } from "./Icon";
 
-export function PageHeader({ title, subtitle, code, actions }: { title: string; subtitle?: string; code?: string; actions?: ReactNode }) {
+/* ---------------------------------------------------------------- Page header */
+export function PageHeader({ title, subtitle, actions, eyebrow }: { title: string; subtitle?: string; code?: string; actions?: ReactNode; eyebrow?: string }) {
   return (
-    <div className="mb-5 flex flex-wrap items-start justify-between gap-3">
-      <div>
-        <div className="flex items-center gap-2">
-          {code && <span className="rounded bg-accent-400 px-2 py-0.5 text-xs font-bold text-brand-900">{code}</span>}
-          <h1 className="text-2xl font-bold text-brand-700">{title}</h1>
-        </div>
-        {subtitle && <p className="mt-1 text-sm text-slate-500">{subtitle}</p>}
+    <header className="mb-6 flex flex-wrap items-end justify-between gap-x-6 gap-y-3">
+      <div className="min-w-0">
+        {eyebrow && <div className="mb-1 text-[12px] font-medium text-slate-500">{eyebrow}</div>}
+        <h1 className="text-[22px] font-semibold leading-8 tracking-tight text-slate-900">{title}</h1>
+        {subtitle && <p className="mt-1 max-w-3xl text-[13.5px] leading-6 text-slate-500">{subtitle}</p>}
       </div>
-      {actions && <div className="flex flex-wrap gap-2">{actions}</div>}
-    </div>
+      {actions && <div className="flex flex-wrap items-center gap-2">{actions}</div>}
+    </header>
   );
 }
 
-export function Card({ title, children, actions, className = "" }: { title?: ReactNode; children: ReactNode; actions?: ReactNode; className?: string }) {
+/* ---------------------------------------------------------------- Card */
+export function Card({ title, children, actions, className = "", flush = false }: { title?: ReactNode; children: ReactNode; actions?: ReactNode; className?: string; flush?: boolean }) {
   return (
     <section className={`card ${className}`}>
       {(title || actions) && (
-        <div className="flex items-center justify-between gap-2 border-b border-slate-100 px-4 py-3">
-          <h2 className="text-sm font-bold text-brand-700">{title}</h2>
-          {actions}
+        <div className="flex min-h-[48px] items-center justify-between gap-3 border-b border-slate-200/80 px-5 py-2.5">
+          <h2 className="flex items-center text-[14px] font-semibold text-slate-900">{title}</h2>
+          {actions && <div className="flex items-center gap-2">{actions}</div>}
         </div>
       )}
-      <div className="p-4">{children}</div>
+      <div className={flush ? "" : "p-5"}>{children}</div>
     </section>
   );
 }
 
+/* ---------------------------------------------------------------- KPI tile */
+const STAT_DOT: Record<string, string> = { brand: "bg-brand-500", red: "bg-red-500", amber: "bg-amber-500", green: "bg-emerald-500", slate: "bg-slate-400" };
 export function Stat({ label, value, href, tone = "brand", hint }: { label: string; value: ReactNode; href?: string; tone?: "brand" | "red" | "amber" | "green" | "slate"; hint?: string }) {
-  const tones: Record<string, string> = { brand: "text-brand-700", red: "text-red-600", amber: "text-amber-600", green: "text-emerald-600", slate: "text-slate-700" };
+  const alarming = tone === "red" && value !== 0 && value !== "0";
   const inner = (
-    <div className="card h-full p-4 transition hover:border-brand-500">
-      <div className="text-xs font-semibold text-slate-500">{label}</div>
-      <div className={`mt-1 text-2xl font-bold ${tones[tone]}`}>{value}</div>
-      {hint && <div className="mt-1 text-xs text-slate-400">{hint}</div>}
+    <div className={`card group h-full px-4 py-3.5 transition-colors ${href ? "hover:border-slate-300 hover:bg-slate-50/60" : ""}`}>
+      <div className="flex items-center gap-2 text-[12.5px] text-slate-500">
+        <span className={`h-1.5 w-1.5 rounded-full ${STAT_DOT[tone]}`} />
+        <span className="truncate">{label}</span>
+        {href && <Icon name="chevron" size={14} className="ms-auto text-slate-300 transition-colors group-hover:text-slate-500 rtl:rotate-180" />}
+      </div>
+      <div className={`mt-1.5 text-[26px] font-semibold leading-8 tracking-tight ${alarming ? "text-red-700" : "text-slate-900"}`}>{value}</div>
+      {hint && <div className="mt-0.5 text-[12px] text-slate-400">{hint}</div>}
     </div>
   );
-  return href ? <Link href={href}>{inner}</Link> : inner;
+  return href ? <Link href={href} className="block">{inner}</Link> : inner;
 }
 
-const BADGE: Record<string, string> = {
-  New: "bg-indigo-100 text-indigo-700", Assigned: "bg-sky-100 text-sky-700", InProgress: "bg-blue-100 text-blue-700",
-  Pending: "bg-amber-100 text-amber-700", Resolved: "bg-emerald-100 text-emerald-700", Closed: "bg-slate-200 text-slate-700",
-  Rejected: "bg-red-100 text-red-700", Cancelled: "bg-slate-200 text-slate-500",
-  Critical: "bg-red-100 text-red-700", High: "bg-orange-100 text-orange-700", Normal: "bg-teal-100 text-teal-700", Low: "bg-slate-100 text-slate-600",
-  Medium: "bg-amber-100 text-amber-700",
-  approved: "bg-emerald-100 text-emerald-700", rejected: "bg-red-100 text-red-700", pending: "bg-amber-100 text-amber-700", no_rule: "bg-red-100 text-red-700",
-  Open: "bg-sky-100 text-sky-700", Blocked: "bg-slate-200 text-slate-600", Done: "bg-emerald-100 text-emerald-700",
-  ok: "bg-emerald-100 text-emerald-700", warning: "bg-amber-100 text-amber-700", breached: "bg-red-100 text-red-700",
-  active: "bg-emerald-100 text-emerald-700", inactive: "bg-slate-200 text-slate-600", draft: "bg-amber-100 text-amber-700", published: "bg-emerald-100 text-emerald-700", retired: "bg-slate-200 text-slate-500",
+/* ---------------------------------------------------------------- Status badge */
+type Tone = "success" | "warning" | "danger" | "info" | "neutral" | "brand";
+const TONE: Record<Tone, string> = {
+  success: "bg-emerald-50 text-emerald-800 ring-emerald-600/15",
+  warning: "bg-amber-50 text-amber-800 ring-amber-600/20",
+  danger: "bg-red-50 text-red-700 ring-red-600/15",
+  info: "bg-sky-50 text-sky-800 ring-sky-600/15",
+  brand: "bg-brand-50 text-brand-800 ring-brand-600/15",
+  neutral: "bg-slate-100 text-slate-600 ring-slate-500/15",
 };
+const DOT: Record<Tone, string> = { success: "bg-emerald-500", warning: "bg-amber-500", danger: "bg-red-500", info: "bg-sky-500", brand: "bg-brand-500", neutral: "bg-slate-400" };
+
+/** Known values → semantic tone. Anything else falls back to keyword matching, then neutral. */
+const KNOWN: Record<string, Tone> = {
+  New: "brand", Assigned: "info", InProgress: "info", Pending: "warning", Resolved: "success", Closed: "neutral", Rejected: "danger", Cancelled: "neutral",
+  Critical: "danger", High: "warning", Medium: "warning", Normal: "info", Low: "neutral",
+  approved: "success", rejected: "danger", pending: "warning", no_rule: "danger", not_required: "neutral",
+  Open: "info", Blocked: "neutral", Done: "success", ok: "success", warning: "warning", breached: "danger",
+  active: "success", inactive: "neutral", draft: "warning", published: "success", retired: "neutral",
+  slate: "neutral", red: "danger", amber: "warning", green: "success", brand: "brand",
+};
+function toneOf(v: string): Tone {
+  if (KNOWN[v]) return KNOWN[v];
+  const s = v.toLowerCase();
+  if (/(fail|reject|breach|lost|critical|overdue|expired|error|denied|missing|terminat|blocked_|stolen)/.test(s)) return "danger";
+  if (/(pend|wait|warn|draft|review|maint|repair|hold|reserved|due|investig|suspend)/.test(s)) return "warning";
+  if (/(done|ok|approv|activ|resolv|publish|availab|ready|verif|complet|process|confirm|success|sent|valid|in_?stock|returned)/.test(s)) return "success";
+  if (/(new|open|assign|progress|execut|test|schedul|allocat|issued|planned|running)/.test(s)) return "info";
+  return "neutral";
+}
 export function Badge({ children, tone }: { children: ReactNode; tone?: string }) {
-  const cls = (tone && BADGE[tone]) ?? (typeof children === "string" && BADGE[children]) ?? "bg-slate-100 text-slate-700";
-  return <span className={`inline-block whitespace-nowrap rounded-full px-2 py-0.5 text-xs font-semibold ${cls}`}>{children}</span>;
+  const key = tone ?? (typeof children === "string" ? children : "");
+  const t = toneOf(String(key));
+  return (
+    <span className={`inline-flex items-center gap-1.5 whitespace-nowrap rounded-md px-2 py-0.5 text-[12px] font-medium leading-5 ring-1 ring-inset ${TONE[t]}`}>
+      <span className={`h-1.5 w-1.5 rounded-full ${DOT[t]}`} />
+      {children}
+    </span>
+  );
 }
 
+/* ---------------------------------------------------------------- Empty state */
 export function Empty({ children }: { children: ReactNode }) {
-  return <div className="rounded-md border border-dashed border-slate-300 p-6 text-center text-sm text-slate-500">{children}</div>;
+  return (
+    <div className="flex flex-col items-center justify-center rounded-md border border-dashed border-slate-200 px-6 py-10 text-center">
+      <Icon name="inbox" size={22} className="mb-2 text-slate-300" />
+      <div className="text-[13px] text-slate-500">{children}</div>
+    </div>
+  );
 }
 
+/* ---------------------------------------------------------------- Key / value list */
 export function KV({ items }: { items: [ReactNode, ReactNode][] }) {
   return (
-    <dl className="grid grid-cols-1 gap-x-6 gap-y-2 text-sm sm:grid-cols-2">
+    <dl className="grid grid-cols-1 gap-x-8 text-[13.5px] sm:grid-cols-2">
       {items.map(([k, v], i) => (
-        <div key={i} className="flex justify-between gap-3 border-b border-slate-100 py-1">
-          <dt className="text-slate-500">{k}</dt>
-          <dd className="text-end font-medium">{v ?? "—"}</dd>
+        <div key={i} className="flex items-baseline justify-between gap-4 border-b border-slate-100 py-2">
+          <dt className="shrink-0 text-slate-500">{k}</dt>
+          <dd className="min-w-0 text-end font-medium text-slate-900">{v ?? "—"}</dd>
         </div>
       ))}
     </dl>
   );
 }
 
+/* ---------------------------------------------------------------- Tabs (underline) */
 export function Tabs({ tabs, active }: { tabs: { href: string; label: string; key: string; count?: number }[]; active: string }) {
   return (
-    <div className="mb-4 flex flex-wrap gap-1 border-b border-slate-200">
-      {tabs.map((t) => (
-        <Link key={t.key} href={t.href} className={`-mb-px rounded-t-md px-3 py-2 text-sm ${t.key === active ? "border border-b-white border-slate-200 bg-white font-semibold text-brand-700" : "text-slate-500 hover:text-brand-600"}`}>
-          {t.label}
-          {t.count !== undefined && <span className="ms-1 rounded-full bg-slate-100 px-1.5 text-xs">{t.count}</span>}
-        </Link>
-      ))}
-    </div>
+    <nav className="mb-5 flex gap-1 overflow-x-auto border-b border-slate-200">
+      {tabs.map((t) => {
+        const on = t.key === active;
+        return (
+          <Link key={t.key} href={t.href} className={`-mb-px flex items-center gap-1.5 whitespace-nowrap border-b-2 px-3 py-2.5 text-[13px] transition-colors ${on ? "border-brand-700 font-medium text-slate-900" : "border-transparent text-slate-500 hover:border-slate-300 hover:text-slate-800"}`}>
+            {t.label}
+            {t.count !== undefined && <span className={`rounded px-1.5 text-[11px] leading-5 ${on ? "bg-brand-50 text-brand-800" : "bg-slate-100 text-slate-500"}`}>{t.count}</span>}
+          </Link>
+        );
+      })}
+    </nav>
   );
 }
 
+/* ---------------------------------------------------------------- Field */
 export function Field({ label, children, hint }: { label: string; children: ReactNode; hint?: string }) {
   return (
     <label className="block">
       <span className="label">{label}</span>
       {children}
-      {hint && <span className="mt-1 block text-xs text-slate-400">{hint}</span>}
+      {hint && <span className="mt-1 block text-[12px] text-slate-400">{hint}</span>}
     </label>
   );
 }
 
+/* ---------------------------------------------------------------- Inline notice */
+const NOTICE = {
+  info: { box: "border-slate-200 bg-slate-50 text-slate-700", icon: "info", ic: "text-brand-600" },
+  warn: { box: "border-amber-200 bg-amber-50/70 text-amber-900", icon: "alert", ic: "text-amber-600" },
+  error: { box: "border-red-200 bg-red-50/70 text-red-800", icon: "alert", ic: "text-red-600" },
+  ok: { box: "border-emerald-200 bg-emerald-50/70 text-emerald-800", icon: "check", ic: "text-emerald-600" },
+} as const;
 export function Notice({ tone = "info", children }: { tone?: "info" | "warn" | "error" | "ok"; children: ReactNode }) {
-  const c = { info: "border-brand-500 bg-brand-50 text-brand-900", warn: "border-amber-500 bg-amber-50 text-amber-900", error: "border-red-500 bg-red-50 text-red-800", ok: "border-emerald-500 bg-emerald-50 text-emerald-800" }[tone];
-  return <div className={`mb-4 rounded-md border-s-4 px-4 py-3 text-sm ${c}`}>{children}</div>;
+  const n = NOTICE[tone];
+  return (
+    <div className={`mb-4 flex gap-2.5 rounded-md border px-3.5 py-3 text-[13.5px] leading-6 ${n.box}`}>
+      <Icon name={n.icon} size={17} className={`mt-0.5 ${n.ic}`} />
+      <div className="min-w-0 flex-1">{children}</div>
+    </div>
+  );
 }
 
-/** Shows the BRD requirement ids a screen implements – handy for acceptance walkthroughs. */
+/**
+ * BRD requirement reference. Hidden in normal use; visible in "acceptance mode"
+ * (cookie sd_req=1, toggled from /api/req) for walkthroughs against the BRD.
+ */
 export function Req({ ids }: { ids: string }) {
-  return <span className="ms-2 rounded bg-slate-100 px-1.5 py-0.5 font-mono text-[10px] text-slate-500">{ids}</span>;
+  if (cookies().get("sd_req")?.value !== "1") return null;
+  return <span className="ms-2 rounded bg-slate-100 px-1.5 py-0.5 font-mono text-[10px] font-normal text-slate-500">{ids}</span>;
 }

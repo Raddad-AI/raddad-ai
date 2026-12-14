@@ -1,5 +1,15 @@
+import Link from "next/link";
 import { i18n } from "@/lib/session";
+import { Icon } from "@/components/Icon";
+
 export default function Forbidden() {
   const { t } = i18n();
-  return <div className="card p-10 text-center"><div className="text-4xl">⛔</div><h1 className="mt-3 text-xl font-bold">{t("غير مصرح", "Not authorized")}</h1><p className="mt-2 text-sm text-slate-500">{t("ليس لديك صلاحية للوصول لهذه الصفحة. تم تسجيل المحاولة.", "You do not have access to this page. The attempt was logged.")}</p></div>;
+  return (
+    <div className="mx-auto flex max-w-md flex-col items-center py-20 text-center">
+      <span className="grid h-11 w-11 place-items-center rounded-full bg-slate-100 text-slate-500"><Icon name="shield" size={20} /></span>
+      <h1 className="mt-4 text-[18px] font-semibold text-slate-900">{t("لا تملك صلاحية الوصول", "You don't have access")}</h1>
+      <p className="mt-1.5 text-[13.5px] text-slate-500">{t("هذه الصفحة غير متاحة لدورك الحالي، وتم تسجيل المحاولة في سجل التدقيق.", "This page isn't available for your role. The attempt was recorded in the audit log.")}</p>
+      <Link href="/" className="btn-secondary mt-6">{t("العودة للرئيسية", "Back to home")}</Link>
+    </div>
+  );
 }

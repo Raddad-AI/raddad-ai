@@ -2,19 +2,50 @@
 @tailwind components;
 @tailwind utilities;
 
-body { @apply bg-slate-50 text-slate-800 antialiased; }
-.input { @apply w-full rounded-md border border-slate-300 bg-white px-3 py-2 text-sm focus:border-brand-500 focus:outline-none focus:ring-1 focus:ring-brand-500 disabled:bg-slate-100; }
-.btn { @apply inline-flex items-center justify-center gap-1 rounded-md px-3 py-2 text-sm font-medium transition disabled:opacity-50; }
-.btn-primary { @apply btn bg-brand-600 text-white hover:bg-brand-700; }
-.btn-secondary { @apply btn border border-slate-300 bg-white text-slate-700 hover:bg-slate-100; }
-.btn-danger { @apply btn bg-red-600 text-white hover:bg-red-700; }
-.btn-warn { @apply btn bg-accent-500 text-white hover:bg-amber-600; }
-.btn-sm { @apply px-2 py-1 text-xs; }
-.card { @apply rounded-lg border border-slate-200 bg-white shadow-sm; }
-.table { @apply w-full text-sm; }
-.table th { @apply border-b border-slate-200 bg-slate-50 px-3 py-2 text-start text-xs font-semibold uppercase tracking-wide text-slate-500; }
-.table td { @apply border-b border-slate-100 px-3 py-2 align-top; }
-.table tr:hover td { @apply bg-slate-50/70; }
-.label { @apply mb-1 block text-xs font-semibold text-slate-600; }
-.link { @apply text-brand-600 hover:underline; }
-@media print { .no-print { display: none !important; } body { background: white; } }
+/* ---------- Base ---------- */
+@layer base {
+  html { -webkit-text-size-adjust: 100%; }
+  body { @apply bg-slate-50 text-[14px] leading-6 text-slate-800 antialiased; font-feature-settings: "tnum" 1; }
+  h1, h2, h3 { @apply text-slate-900; }
+  ::selection { @apply bg-brand-100 text-brand-900; }
+  :focus-visible { @apply outline-none ring-2 ring-brand-500/40 ring-offset-1; }
+  * { scrollbar-width: thin; scrollbar-color: theme("colors.slate.300") transparent; }
+}
+
+/* ---------- Components (shared by every page) ---------- */
+@layer components {
+  /* Form controls */
+  .input { @apply block h-9 w-full rounded-md border border-slate-300 bg-white px-3 text-[13.5px] text-slate-900 placeholder:text-slate-400 transition-colors hover:border-slate-400 focus:border-brand-500 focus:outline-none focus:ring-2 focus:ring-brand-500/15 disabled:cursor-not-allowed disabled:bg-slate-100 disabled:text-slate-500; }
+  textarea.input { @apply h-auto py-2 leading-6; }
+  select.input { @apply pe-8; }
+  input[type="checkbox"], input[type="radio"] { @apply h-4 w-4 rounded border-slate-300 accent-brand-700; }
+  .label { @apply mb-1.5 block text-[12.5px] font-medium text-slate-700; }
+
+  /* Buttons */
+  .btn { @apply inline-flex h-9 select-none items-center justify-center gap-1.5 whitespace-nowrap rounded-md px-3.5 text-[13px] font-medium transition-colors disabled:pointer-events-none disabled:opacity-50; }
+  .btn-primary { @apply btn bg-brand-700 text-white hover:bg-brand-800 active:bg-brand-900; }
+  .btn-secondary { @apply btn border border-slate-300 bg-white text-slate-700 hover:border-slate-400 hover:bg-slate-50; }
+  .btn-ghost { @apply btn text-slate-600 hover:bg-slate-100 hover:text-slate-900; }
+  .btn-danger { @apply btn border border-red-200 bg-white text-red-700 hover:border-red-300 hover:bg-red-50; }
+  .btn-warn { @apply btn border border-amber-300 bg-amber-50 text-amber-800 hover:bg-amber-100; }
+  .btn-sm { @apply h-7 gap-1 px-2.5 text-xs; }
+
+  /* Surfaces */
+  .card { @apply rounded-lg border border-slate-200 bg-white; }
+
+  /* Data tables */
+  .table { @apply w-full border-collapse text-[13px]; }
+  .table th { @apply whitespace-nowrap border-b border-slate-200 bg-slate-50/80 px-3 py-2 text-start text-[12px] font-medium text-slate-500; }
+  .table td { @apply border-b border-slate-100 px-3 py-2.5 align-top text-slate-700; }
+  .table tbody tr:last-child td { @apply border-b-0; }
+  .table tbody tr:hover td { @apply bg-slate-50/60; }
+
+  .link { @apply font-medium text-brand-700 underline-offset-2 hover:underline; }
+  .kbd { @apply rounded border border-slate-300 bg-slate-50 px-1.5 font-mono text-2xs text-slate-500; }
+}
+
+@media print {
+  .no-print { display: none !important; }
+  body { background: white; }
+  .card { border-color: #ddd; }
+}

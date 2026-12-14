@@ -71,7 +71,7 @@ export default function PlanPage({ params, searchParams }: { params: { planId: s
       <Card className="mt-4" title={<>{t("الاستحقاقات", "Entitlements")}<Req ids="BR-13-04 · BR-13-08 · BR-13-28" /></>}>
         {L.entitlements().filter((e) => e.planId === p.id).map((e) => (
           <details key={e.id} className="mb-2 rounded border border-slate-200 p-2">
-            <summary className="cursor-pointer text-sm"><b>{e.subscriptionNo}</b> · {e.quantity} · {fmtDate(e.endDate, lang, calendar, false)} · <Badge tone={L.isExpired(e) ? "breached" : e.suspended ? "warning" : "ok"}>{L.isExpired(e) ? "expired" : e.suspended ? "suspended" : "valid"}</Badge> {e.hasKey && <Badge>🔒 key</Badge>}</summary>
+            <summary className="cursor-pointer text-sm"><b>{e.subscriptionNo}</b> · {e.quantity} · {fmtDate(e.endDate, lang, calendar, false)} · <Badge tone={L.isExpired(e) ? "breached" : e.suspended ? "warning" : "ok"}>{L.isExpired(e) ? "expired" : e.suspended ? "suspended" : "valid"}</Badge> {e.hasKey && <Badge tone="neutral">key</Badge>}</summary>
             {can(user, "license.manage") && (
               <form action={saveEnt} className="mt-2 grid gap-2 sm:grid-cols-4">
                 <input type="hidden" name="id" value={e.id} />

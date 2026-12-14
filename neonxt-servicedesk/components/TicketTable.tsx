@@ -34,7 +34,7 @@ export function TicketTable({ list, lang, calendar, showRequester = true }: { li
                 {showRequester && <td className="text-xs">{lang === "ar" ? x.requesterSnapshot.nameAr : x.requesterSnapshot.nameEn}</td>}
                 <td className="text-xs">{lang === "ar" ? getTeam(x.teamId)?.nameAr : getTeam(x.teamId)?.nameEn}</td>
                 <td className="text-xs">{x.assigneeId ? userName(x.assigneeId, lang) : <span className="text-amber-600">{t("غير مسند", "Unassigned")}</span>}</td>
-                <td>{s ? <Badge tone={s.stopped ? "ok" : s.state}>{s.stopped ? "✓" : s.paused ? t("متوقف مؤقتًا", "Paused") : `${s.pct}%`}</Badge> : "—"}</td>
+                <td>{s ? <Badge tone={s.stopped ? "ok" : s.state}>{s.stopped ? t("مكتمل", "Met") : s.paused ? t("متوقف مؤقتًا", "Paused") : `${s.pct}%`}</Badge> : "—"}</td>
               </tr>
             );
           })}

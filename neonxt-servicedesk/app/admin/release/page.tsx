@@ -105,7 +105,7 @@ export default function Release() {
       <div className="mt-4 grid gap-4 lg:grid-cols-2">
         {lastSecurity && (
           <Card title={t("آخر فحص أمني آلي", "Last automated security check")}>
-            <ul className="space-y-1 text-sm">{lastSecurity.details.checks.map((c: any) => <li key={c.name}>{c.ok ? "✅" : "❌"} {c.name}</li>)}</ul>
+            <ul className="space-y-1 text-sm">{lastSecurity.details.checks.map((c: any) => <li key={c.name} className="flex items-center gap-2"><Badge tone={c.ok ? "success" : "danger"}>{c.ok ? t("ناجح", "Pass") : t("فشل", "Fail")}</Badge> {c.name}</li>)}</ul>
           </Card>
         )}
         {lastRecovery && (

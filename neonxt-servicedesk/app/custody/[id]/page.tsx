@@ -110,7 +110,7 @@ export default function CustodyDetail({ params }: { params: { id: string } }) {
             <Card title={<>{t("التأكيد الرقمي برمز تحقق", "Digital confirmation (OTP)")}<Req ids="BR-09-10 · BR-09-11 · BR-09-12" /></>}>
               <p className="mb-2 text-xs text-slate-500">{t(`صلاحية الرمز ${s.ttlMinutes} دقيقة، ${s.maxAttempts} محاولات، ${s.maxResends} إعادة إرسال (انتظار ${s.resendCooldownSec} ث). الرمز مرتبط بالموظف والسجل وبصمة البيانات ويُبطل عند تغييرها، ولا يُخزّن نصًا.`, `Code valid ${s.ttlMinutes} min, ${s.maxAttempts} attempts, ${s.maxResends} resends (${s.resendCooldownSec}s cooldown). Bound to employee + record + data hash, invalidated if data changes, never stored in clear text.`)}</p>
               {c.otp && <KV items={[
-                [t("صدر", "Issued"), fmtDate(c.otp.issuedAt, lang, calendar)], [t("ينتهي", "Expires"), `${fmtDate(c.otp.expiresAt, lang, calendar)}${c.otp.expiresAt <= nowIso() ? " ⚠" : ""}`],
+                [t("صدر", "Issued"), fmtDate(c.otp.issuedAt, lang, calendar)], [t("ينتهي", "Expires"), `${fmtDate(c.otp.expiresAt, lang, calendar)}${c.otp.expiresAt <= nowIso() ? ` (${t("منتهي", "expired")})` : ""}`],
                 [t("المحاولات", "Attempts"), `${c.otp.attempts}/${s.maxAttempts}`], [t("إعادة الإرسال", "Resends"), `${c.otp.resends}/${s.maxResends}`],
                 [t("الحالة", "State"), c.otp.used ? t("مستخدم", "used") : c.otp.invalidatedReason ? `${t("مُبطل", "invalidated")}: ${c.otp.invalidatedReason}` : c.otp.snapshotHash !== c.snapshotHash ? t("البيانات تغيرت", "data changed") : t("صالح", "valid")],
               ]} />}

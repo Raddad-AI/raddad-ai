@@ -23,7 +23,7 @@ export default function Register({ searchParams }: { searchParams: { planId?: st
           <tbody>{entitlements().map((e) => (
             <tr key={e.id}>
               <td><Link className="link" href={`/licenses/register/${e.planId}`}>{planLabel(e.planId, lang)}</Link></td>
-              <td className="font-mono text-xs">{e.subscriptionNo}{e.hasKey && " 🔒"}</td>
+              <td className="font-mono text-xs">{e.subscriptionNo}{e.hasKey && <span className="ms-1.5 text-2xs text-slate-400">key</span>}</td>
               <td>{e.contractId ? <Link className="link" href={`/vendors/contracts/${e.contractId}`}>{getContract(e.contractId)?.number}</Link> : "—"}</td>
               <td className="text-xs">{e.entitlementType} / {e.usageScope}</td>
               <td>{e.quantity}</td>
