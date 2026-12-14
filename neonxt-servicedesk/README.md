@@ -1,4 +1,4 @@
-# Neonxt ServiceDesk — MVP
+# NEONXT ITSM — MVP
 
 This is a working MVP of the **Neonxt ServiceDesk BRD V2.1** (BCare IT). It covers all 16 BRD modules: 106 business requirements, 40 workflows, the 23 launch service templates (§17), the approval matrix (§18) and the acceptance tests (§19).
 

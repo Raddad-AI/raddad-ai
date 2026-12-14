@@ -10,7 +10,7 @@ import { Readex_Pro } from "next/font/google";
 const plex = Readex_Pro({ subsets: ["arabic", "latin"], weight: ["300", "400", "500", "600", "700"], variable: "--font-sans", display: "swap" });
 
 export const dynamic = "force-dynamic";
-export const metadata = { title: "BCare ServiceDesk", icons: { icon: "/brand/bcare-icon.svg" } };
+export const metadata = { title: "NEONXT ITSM · BCare", icons: { icon: "/brand/bcare-icon.svg" } };
 
 export default function RootLayout({ children }: { children: ReactNode }) {
   startScheduler();

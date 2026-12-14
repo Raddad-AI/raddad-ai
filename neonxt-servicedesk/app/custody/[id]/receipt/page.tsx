@@ -41,7 +41,7 @@ export default function Receipt({ params, searchParams }: { params: { id: string
           <tr key={i.assetId}><td className="font-mono">{i.tag}</td><td>{i.description}</td><td>{al(proof ? i.returnCondition : i.condition, lang)}</td><td>{(proof ? i.returnAccessories ?? [] : i.accessories).join("، ") || "—"}</td>
             {proof && <td>{i.inspectionPassed ? t("اجتاز", "Passed") : t("لم يجتز", "Failed")}{i.returnNotes ? ` – ${i.returnNotes}` : ""}</td>}</tr>
         ))}</tbody></table>
-      <p className="mt-6 text-xs text-slate-400">{t("وثيقة صادرة إلكترونيًا من Neonxt ServiceDesk.", "Electronically issued by Neonxt ServiceDesk.")} {fmtDate(new Date().toISOString(), lang, calendar)}</p>
+      <p className="mt-6 text-xs text-slate-400">{t("وثيقة صادرة إلكترونيًا من NEONXT ITSM.", "Electronically issued by NEONXT ITSM.")} {fmtDate(new Date().toISOString(), lang, calendar)}</p>
     </div>
   );
 }

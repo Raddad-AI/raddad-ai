@@ -42,7 +42,7 @@ export function Shell({ user, lang, children }: { user: User; lang: Lang; childr
           {/* eslint-disable-next-line @next/next/no-img-element */}
           <img src="/brand/bcare-logo.svg" alt="BCare" width={62} height={26} className="h-[26px] w-auto" />
           <span className="h-5 w-px bg-slate-200" />
-          <span className="text-[12.5px] font-medium leading-tight text-slate-600">ServiceDesk</span>
+          <span className="text-[12.5px] font-semibold leading-tight tracking-wide text-slate-800">NEONXT <span className="font-normal text-accent-600">ITSM</span></span>
         </Link>
         <div className="flex-1 overflow-y-auto px-3 py-4">
           <SideNav sections={sections} />

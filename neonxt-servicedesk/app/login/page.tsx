@@ -49,7 +49,7 @@ export default function Login() {
           {/* eslint-disable-next-line @next/next/no-img-element */}
           <img src="/brand/bcare-logo-white.svg" alt="BCare" width={96} height={40} className="h-10 w-auto" />
           <span className="h-6 w-px bg-white/20" />
-          <span className="text-[14px] font-medium text-brand-100">ServiceDesk</span>
+          <span className="text-[14px] font-semibold tracking-wide text-white">NEONXT <span className="font-normal text-accent-400">ITSM</span></span>
         </div>
         <div className="max-w-md">
           <span className="mb-5 block h-1 w-12 rounded-full bg-accent-500" />
