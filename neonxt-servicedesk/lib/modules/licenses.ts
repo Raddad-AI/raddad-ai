@@ -1017,7 +1017,7 @@ export function importProviderData(payload: any, actorId: string) {
       else run.unchanged += 1;
     }
     // trusted activity data for usage (BR-13-31)
-    const a = assignments().find((x) => x.planId === planId && x.status === "active" && ((vals.employeeNo && x.employeeNo === vals.employeeNo) || (vals.assetTag && x.assetTag === vals.assetTag)));
+    const a = assignments().find((x) => x.planId === planId && x.status === "active" && matchesRecord(x, vals));
     if (a && vals.lastActivityAt) { a.lastActivityAt = vals.lastActivityAt; a.activitySource = srcName; a.lastUpdateAt = nowIso(); }
   }
   for (const r of providerRecords()) if (r.source === srcName && touched.has(r.planId) && !seen.has(r.externalId) && r.present) {
@@ -1031,6 +1031,12 @@ export function importProviderData(payload: any, actorId: string) {
   persist();
   audit(actorId, "license.sync", "licSource", s.id, { after: { runId: run.id, received: run.received, created: run.created, updated: run.updated, removed: run.removed } });
   return { run, discrepancies: reconcile(actorId) };
+}
+const emailOf = (userId?: string) => getUser(userId)?.email?.toLowerCase();
+/** Provider rows are matched by UPN/e-mail first (unique), then employee number or asset tag. */
+function matchesRecord(a: Assignment, r: { upn?: string; employeeNo?: string; assetTag?: string }) {
+  if (r.upn) return !!a.userId && emailOf(a.userId) === r.upn.toLowerCase();
+  return (!!r.employeeNo && a.employeeNo === r.employeeNo) || (!!r.assetTag && a.assetTag === r.assetTag);
 }
 function raise(d: Omit<Discrepancy, "id" | "status" | "detectedAt" | "lastSeenAt">, out: Discrepancy[]) {
   const ex = discrepancies().find((x) => x.key === d.key && x.status === "open");
@@ -1049,8 +1055,8 @@ export function reconcile(actorId = "system") {
     for (const r of prov) bySource.set(r.source, [...(bySource.get(r.source) ?? []), r]);
     for (const [src, recs] of bySource) {
       if (recs.length !== c.assigned) {
-        const internal = new Set(assignments().filter((a) => a.planId === p.id && ["active", "revoke_pending"].includes(a.status)).map((a) => a.employeeNo ?? a.assetTag));
-        const orphans = recs.filter((r) => !internal.has(r.employeeNo ?? r.assetTag)).map((r) => r.externalId);
+        const internal = assignments().filter((a) => a.planId === p.id && ["active", "revoke_pending"].includes(a.status));
+        const orphans = recs.filter((r) => !internal.some((a) => matchesRecord(a, r))).map((r) => r.externalId);
         raise({ key: `count:${p.id}:${src}`, type: "count_mismatch", planId: p.id, source: src, internalCount: c.assigned, providerCount: recs.length,
           details: `${src} shows ${recs.length} assigned, Neonxt shows ${c.assigned}.${orphans.length ? ` Not in Neonxt: ${orphans.slice(0, 10).join(", ")}` : ""}` }, created);
       }
@@ -1213,6 +1219,6 @@ registerDemo("licenses", () => {
   createPurchaseForRequest(u("u-supmgr"), r.id, { quantity: 2, prRef: "PR-ERP-26-1207" });
   // provider sync: Microsoft 365 shows 121 assigned while Neonxt has 120 → one discrepancy for review
   const bp = assignments().filter((a) => a.planId === "PL-M365-BP" && a.status === "active");
-  importProviderData({ source: "Microsoft 365", planId: "PL-M365-BP", records: [...bp.map((a, i) => ({ externalId: `m365-${a.employeeNo}`, employeeNo: a.employeeNo, lastActivityAt: addDays(nowIso(), -(i % 45)) })), { externalId: "m365-ext-guest", upn: "contractor@bcare.example" }] }, "u-admin");
+  importProviderData({ source: "Microsoft 365", planId: "PL-M365-BP", records: [...bp.map((a, i) => ({ externalId: `m365-${a.id}`, employeeNo: a.userId ? undefined : a.employeeNo, upn: a.userId ? getUser(a.userId)?.email : undefined, lastActivityAt: addDays(nowIso(), -(i % 45)) })), { externalId: "m365-ext-guest", upn: "contractor@bcare.example" }] }, "u-admin");
   importProviderData({ source: "FortiClient EMS", error: "HTTP 401 from EMS API (token=*** expired)" }, "system");
 });

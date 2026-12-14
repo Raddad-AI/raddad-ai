@@ -316,8 +316,8 @@ describe("13 Revoke, transfer, plan change, onboarding/offboarding (flow 38)", (
     expect(n).toBe(2);
     expect(L.planCounts("PL-M365-BP").available).toBe(before); // revoke task opened ≠ seat released
     const bp = L.assignments().find((a) => a.userId === "u-emp2" && a.planId === "PL-M365-BP")!;
-    startTask(u("u-sp1"), bp.revokeTaskId);
-    completeTask(u("u-sp1"), bp.revokeTaskId, "done", [true, true]);
+    startTask(u("u-sp1"), bp.revokeTaskId!);
+    completeTask(u("u-sp1"), bp.revokeTaskId!, "done", [true, true]);
     expect(L.planCounts("PL-M365-BP").available).toBe(before);
     L.confirmRevoke(u("u-sp1"), bp.id, { source: "M365 admin center", reusable: true });
     expect(L.planCounts("PL-M365-BP").available).toBe(before + 1);
@@ -332,13 +332,12 @@ describe("13 Revoke, transfer, plan change, onboarding/offboarding (flow 38)", (
 });
 
 describe("13 Import & reconciliation (flow 40)", () => {
-  const bpRecords = () => L.assignments().filter((a) => a.planId === "PL-M365-BP" && a.status === "active").map((a) => ({ externalId: `m365-${a.employeeNo}`, employeeNo: a.employeeNo, lastActivityAt: nowIso() }));
+  const bpRecords = () => L.assignments().filter((a) => a.planId === "PL-M365-BP" && a.status === "active").map((a) => ({ externalId: `m365-${a.id}`, employeeNo: a.userId ? undefined : a.employeeNo, upn: a.userId ? getUser(a.userId)!.email : undefined, lastActivityAt: nowIso() }));
   it("BR-13-30/32/33 provider 121 vs Neonxt 120 → one discrepancy; no entitlement change or auto revoke", () => {
     const qty = L.getEntitlement("ENT-M365-BP")!.quantity;
     const res = query<any>("licenses.importProviderData", { source: "Microsoft 365", planId: "PL-M365-BP", records: [...bpRecords(), { externalId: "guest-1", upn: "x@y" }] }, "u-admin")!;
     expect(res.run.received).toBe(121);
     expect(res.discrepancies).toHaveLength(1);
-    console.log(JSON.stringify(res.discrepancies));
     expect(res.discrepancies[0]).toMatchObject({ type: "count_mismatch", providerCount: 121, internalCount: 120 });
     // re-import: no duplicates (trusted external id) and no new discrepancy
     const again = L.importProviderData({ source: "Microsoft 365", planId: "PL-M365-BP", records: [...bpRecords(), { externalId: "guest-1", upn: "x@y" }] }, "u-admin");
@@ -366,7 +365,7 @@ describe("13 Import & reconciliation (flow 40)", () => {
 
   it("BR-13-31/32 unused only with trusted data over the measurement period; low-usage revoke needs an approved rule", () => {
     const old = addDays(nowIso(), -60);
-    const recs = L.assignments().filter((a) => a.planId === "PL-M365-BP" && a.status === "active").map((a, i) => ({ externalId: `m-${a.employeeNo}`, employeeNo: a.employeeNo, lastActivityAt: i < 5 ? old : nowIso() }));
+    const recs = L.assignments().filter((a) => a.planId === "PL-M365-BP" && a.status === "active").map((a, i) => ({ externalId: `m-${a.id}`, employeeNo: a.userId ? undefined : a.employeeNo, upn: a.userId ? getUser(a.userId)!.email : undefined, lastActivityAt: i < 5 ? old : nowIso() }));
     L.importProviderData({ source: "Microsoft 365", planId: "PL-M365-BP", records: recs }, "u-admin");
     const target = L.assignments().find((a) => a.planId === "PL-M365-BP" && a.userId === "u-emp1")!;
     expect(L.usageClass(target)).toBe("unknown"); // measurement period not yet covered
