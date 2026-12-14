@@ -7,7 +7,10 @@ import { nowIso } from "../clock";
 import { getSettings } from "../settings";
 import { notify } from "../notify";
 import { getTeam } from "../directory";
-import type { Level, Priority, SlaState, Ticket } from "../types";
+import type { Level, Priority, SlaState, Ticket, User } from "../types";
+import { assertCan } from "../rbac";
+import { audit } from "../audit";
+import { fail } from "../errors";
 import { TERMINAL_STATUSES } from "../types";
 
 export interface SlaPolicy {
@@ -160,4 +163,27 @@ export function slaView(t: Ticket) {
 export function tickAll() {
   for (const t of col<Ticket>("tickets")) if (t.sla && !TERMINAL_STATUSES.includes(t.status)) tick(t);
   persist();
+}
+
+/** Admin: change the Impact × Urgency matrix (BR-05-01). Audited; applies to new calculations only. */
+export function updatePriorityMatrix(actor: User, matrix: Record<Level, Record<Level, Priority>>) {
+  assertCan(actor, "sla.manage", "settings", "priorityMatrix");
+  const s = getSettings();
+  const before = JSON.parse(JSON.stringify(s.priorityMatrix));
+  s.priorityMatrix = matrix;
+  persist();
+  audit(actor.id, "sla.matrix.update", "settings", "priorityMatrix", { before, after: matrix });
+}
+
+/** Admin: change SLA policy targets (BR-05-02). Running tickets keep their computed due dates. */
+export function updateSlaPolicy(actor: User, id: string, patch: Partial<Pick<SlaPolicy, "targets" | "businessHours" | "pauseStatuses">>) {
+  assertCan(actor, "sla.manage", "slaPolicy", id);
+  const p = slaPolicies().find((x) => x.id === id) ?? fail("السياسة غير موجودة", "Policy not found");
+  for (const pr of Object.values(patch.targets ?? {})) {
+    if (!(pr.responseMin > 0) || !(pr.resolutionMin > 0) || pr.responseMin > pr.resolutionMin) fail("أهداف غير صالحة: الاستجابة يجب أن تكون أقل من الحل", "Invalid targets: response must be ≤ resolution");
+  }
+  const before = JSON.parse(JSON.stringify(p));
+  Object.assign(p, patch);
+  persist();
+  audit(actor.id, "sla.policy.update", "slaPolicy", id, { before, after: p });
 }
