@@ -44,12 +44,15 @@ export default function Login() {
   return (
     <div className="grid min-h-screen lg:grid-cols-[minmax(0,5fr)_minmax(0,7fr)]">
       {/* Brand panel */}
-      <aside className="sticky top-0 hidden h-screen flex-col justify-between overflow-hidden bg-brand-900 p-10 text-white lg:flex">
+      <aside className="sticky top-0 hidden h-screen flex-col justify-between overflow-hidden bg-brand-700 p-10 text-white lg:flex">
         <div className="flex items-center gap-2.5">
-          <span className="grid h-9 w-9 place-items-center rounded-md bg-white/10 text-sm font-semibold ring-1 ring-white/15">N</span>
-          <span className="leading-tight"><span className="block font-semibold">Neonxt</span><span className="block text-[12px] text-brand-200">ServiceDesk</span></span>
+          {/* eslint-disable-next-line @next/next/no-img-element */}
+          <img src="/brand/bcare-logo-white.svg" alt="BCare" width={96} height={40} className="h-10 w-auto" />
+          <span className="h-6 w-px bg-white/20" />
+          <span className="text-[14px] font-medium text-brand-100">ServiceDesk</span>
         </div>
         <div className="max-w-md">
+          <span className="mb-5 block h-1 w-12 rounded-full bg-accent-500" />
           <h1 className="text-[28px] font-semibold leading-[1.4] tracking-tight text-white">{t("منصة واحدة لخدمات تقنية المعلومات والأصول والأعمال الداخلية", "One platform for IT services, assets and internal work")}</h1>
           <ul className="mt-8 space-y-4 text-[14px] text-brand-100">
             {[
@@ -57,19 +60,20 @@ export default function Login() {
               ["approve", t("موافقات متعددة المراحل مع التفويض والتصعيد", "Multi-stage approvals with delegation and escalation")],
               ["shield", t("صلاحيات دقيقة وسجل تدقيق لكل إجراء", "Fine-grained access and an audit trail for every action")],
             ].map(([i, s]) => (
-              <li key={s} className="flex items-start gap-3"><span className="mt-0.5 grid h-7 w-7 shrink-0 place-items-center rounded-md bg-white/10"><Icon name={i} size={15} /></span><span className="pt-0.5">{s}</span></li>
+              <li key={s} className="flex items-start gap-3"><span className="mt-0.5 grid h-7 w-7 shrink-0 place-items-center rounded-md bg-accent-500/15 text-accent-400"><Icon name={i} size={15} /></span><span className="pt-0.5">{s}</span></li>
             ))}
           </ul>
         </div>
-        <div className="text-[12px] text-brand-300">BCare IT · {t("إدارة تقنية المعلومات", "Information Technology")}</div>
-        <div className="pointer-events-none absolute -bottom-32 -end-32 h-96 w-96 rounded-full border border-white/5" />
-        <div className="pointer-events-none absolute -bottom-16 -end-16 h-64 w-64 rounded-full border border-white/5" />
+        <div className="text-[12px] text-brand-200">{t("إدارة تقنية المعلومات · بي كير", "BCare · Information Technology")}</div>
+        <div className="pointer-events-none absolute -bottom-32 -end-32 h-96 w-96 rounded-full border border-white/10" />
+        <div className="pointer-events-none absolute -bottom-16 -end-16 h-64 w-64 rounded-full border border-white/10" />
       </aside>
 
       {/* Identity picker */}
       <main className="flex flex-col bg-white">
         <div className="flex items-center justify-between px-6 py-5 md:px-10">
-          <span className="text-[13px] font-semibold text-slate-900 lg:invisible">Neonxt ServiceDesk</span>
+          {/* eslint-disable-next-line @next/next/no-img-element */}
+          <img src="/brand/bcare-logo.svg" alt="BCare" width={62} height={26} className="h-[26px] w-auto lg:invisible" />
           <a href={`/api/lang?to=${lang === "ar" ? "en" : "ar"}`} className="btn-ghost h-8 px-2.5 text-[12.5px]"><Icon name="globe" size={16} />{lang === "ar" ? "English" : "العربية"}</a>
         </div>
         <div className="mx-auto w-full max-w-2xl flex-1 px-6 pb-12 md:px-10">

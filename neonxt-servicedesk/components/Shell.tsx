@@ -39,11 +39,10 @@ export function Shell({ user, lang, children }: { user: User; lang: Lang; childr
       {/* Sidebar */}
       <aside className="no-print sticky top-0 hidden h-screen w-[248px] shrink-0 flex-col border-e border-slate-200 bg-white md:flex">
         <Link href="/" className="flex h-14 items-center gap-2.5 border-b border-slate-200 px-4">
-          <span className="grid h-8 w-8 place-items-center rounded-md bg-brand-800 text-[13px] font-semibold text-white">N</span>
-          <span className="leading-tight">
-            <span className="block text-[14px] font-semibold text-slate-900">Neonxt</span>
-            <span className="block text-[11.5px] text-slate-500">ServiceDesk</span>
-          </span>
+          {/* eslint-disable-next-line @next/next/no-img-element */}
+          <img src="/brand/bcare-logo.svg" alt="BCare" width={62} height={26} className="h-[26px] w-auto" />
+          <span className="h-5 w-px bg-slate-200" />
+          <span className="text-[12.5px] font-medium leading-tight text-slate-600">ServiceDesk</span>
         </Link>
         <div className="flex-1 overflow-y-auto px-3 py-4">
           <SideNav sections={sections} />

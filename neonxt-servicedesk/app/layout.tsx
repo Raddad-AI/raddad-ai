@@ -4,12 +4,13 @@ import "@/lib/boot";
 import { currentUser, i18n } from "@/lib/session";
 import { Shell } from "@/components/Shell";
 import { startScheduler } from "@/lib/scheduler";
-import { IBM_Plex_Sans_Arabic } from "next/font/google";
+import { Readex_Pro } from "next/font/google";
 
-const plex = IBM_Plex_Sans_Arabic({ subsets: ["arabic", "latin"], weight: ["400", "500", "600", "700"], variable: "--font-sans", display: "swap" });
+// BCare brand typeface (Readex Pro, as used on bcare.com.sa).
+const plex = Readex_Pro({ subsets: ["arabic", "latin"], weight: ["300", "400", "500", "600", "700"], variable: "--font-sans", display: "swap" });
 
 export const dynamic = "force-dynamic";
-export const metadata = { title: "Neonxt ServiceDesk" };
+export const metadata = { title: "BCare ServiceDesk", icons: { icon: "/brand/bcare-icon.svg" } };
 
 export default function RootLayout({ children }: { children: ReactNode }) {
   startScheduler();
