@@ -1,4 +1,6 @@
+import { syncDb } from "@/lib/remote";
 import Link from "next/link";
+import { linkHref } from "@/lib/links";
 import { notFound } from "next/navigation";
 import { requireUser, i18n, run, str, num } from "@/lib/session";
 import * as T from "@/lib/modules/tickets";
@@ -21,7 +23,8 @@ const STATUS_ACTION: Record<string, [string, string]> = {
   Closed: ["إغلاق", "Close"], Rejected: ["رفض", "Reject"], Cancelled: ["إلغاء", "Cancel"],
 };
 
-export default function TicketDetail({ params }: { params: { id: string } }) {
+export default async function TicketDetail({ params }: { params: { id: string } }) {
+  await syncDb();
   const user = requireUser();
   const { t, lang, calendar } = i18n();
   const tk = T.getTicket(params.id);
@@ -356,7 +359,7 @@ export default function TicketDetail({ params }: { params: { id: string } }) {
           {staff && (
             <Card title={<>{t("الربط", "Links")}<Req ids="BR-06-03" /></>}>
               <ul className="mb-2 space-y-1 text-sm">
-                {tk.links.map((l) => <li key={l.type + l.id}><Badge tone="slate">{l.type}</Badge> <a className="link" href={l.type === "kb" ? `/kb/${l.id}` : l.type === "problem" ? `/problems/${l.id}` : l.type === "asset" ? `/assets/${l.id}` : `/tickets/${l.id}`}>{l.id}</a></li>)}
+                {tk.links.map((l) => <li key={l.type + l.id}><Badge tone="slate">{l.type}</Badge> <a className="link" href={linkHref(l.type, l.id)}>{l.id}</a></li>)}
                 {vendorTickets.map((v) => <li key={v.id}><Badge tone="slate">vendor</Badge> {v.label} · {v.status}</li>)}
               </ul>
               {!TERMINAL_STATUSES.includes(tk.status) && (

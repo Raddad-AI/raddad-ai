@@ -1,3 +1,4 @@
+import { syncDb } from "@/lib/remote";
 import Link from "next/link";
 import { requireUser, i18n } from "@/lib/session";
 import { can } from "@/lib/rbac";
@@ -8,7 +9,8 @@ import { getContract } from "@/lib/modules/vendors";
 import { PageHeader, Card, Badge, Req } from "@/components/ui";
 import { LicTabs } from "../_parts/LicTabs";
 
-export default function Register({ searchParams }: { searchParams: { planId?: string; departmentId?: string; branchId?: string; status?: string; q?: string } }) {
+export default async function Register({ searchParams }: { searchParams: { planId?: string; departmentId?: string; branchId?: string; status?: string; q?: string } }) {
+  await syncDb();
   const user = requireUser("license.view");
   const { t, lang, calendar } = i18n();
   const cost = can(user, "license.cost.view");

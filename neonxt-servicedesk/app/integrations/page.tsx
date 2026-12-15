@@ -1,3 +1,4 @@
+import { syncDb } from "@/lib/remote";
 import Link from "next/link";
 import { requireUser, i18n, run, str, flash } from "@/lib/session";
 import { getSettings } from "@/lib/settings";
@@ -11,7 +12,8 @@ const TONE: Record<string, string> = {
   failed: "rejected", rejected: "rejected", review: "pending", queued: "pending", duplicate: "Low", ignored_duplicate: "Low", ignored_autoreply: "Low", discarded: "Low", received: "Open",
 };
 
-export default function Integrations({ searchParams }: { searchParams: { tab?: string; status?: string; channel?: string } }) {
+export default async function Integrations({ searchParams }: { searchParams: { tab?: string; status?: string; channel?: string } }) {
+  await syncDb();
   const user = requireUser("integration.manage");
   const { t, lang, calendar } = i18n();
   const tab = searchParams.tab ?? "email";

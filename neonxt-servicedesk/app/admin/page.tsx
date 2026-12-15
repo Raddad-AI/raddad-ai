@@ -1,3 +1,4 @@
+import { syncDb } from "@/lib/remote";
 import Link from "next/link";
 import { redirect } from "next/navigation";
 import { requireUser, i18n } from "@/lib/session";
@@ -5,7 +6,8 @@ import { can } from "@/lib/rbac";
 import { getSettings } from "@/lib/settings";
 import { PageHeader, Req, Badge } from "@/components/ui";
 
-export default function AdminIndex() {
+export default async function AdminIndex() {
+  await syncDb();
   const user = requireUser();
   if (!["catalog.manage", "admin.view", "audit.view"].some((p) => can(user, p))) redirect("/forbidden");
   const { t } = i18n();

@@ -34,7 +34,7 @@ export interface Custody {
   location: string; items: CustodyItem[]; responsibleId: string; createdById: string; createdAt: string; handoverDate: string;
   method: "digital" | "paper"; status: CustodyStatus; ticketId?: string; notes?: string;
   snapshotHash: string;
-  otp?: { hash: string; issuedAt: string; expiresAt: string; attempts: number; resends: number; lastSentAt: string; snapshotHash: string; used: boolean; invalidatedReason?: string };
+  otp?: { hash: string; issuedAt: string; expiresAt: string; attempts: number; resends: number; lastSentAt: string; snapshotHash: string; used: boolean; invalidatedReason?: string; demoCode?: string };
   paper?: { attachmentId?: string; uploadedAt?: string; uploadedById?: string; verifiedById?: string; verifiedAt?: string };
   confirmation?: { at: string; method: "digital" | "paper"; actorId: string; receiptNo: string };
   rejection?: { reason: string; at: string; byId: string; handledAt?: string; handledById?: string; resolution?: string };
@@ -50,6 +50,9 @@ const mustCustody = (id: string) => getCustody(id) ?? fail("سجل العهدة 
 const OPEN: CustodyStatus[] = ["Reserved", "Pending", "Confirmed"];
 export const isOpen = (c: Custody) => OPEN.includes(c.status);
 const sha = (s: string) => crypto.createHash("sha256").update(s).digest("hex");
+
+/** Demo deployments have no real mail/SMS gateway: show the issued code to the employee. Set SD_DEMO_OTP=0 to disable. */
+export const demoOtpVisible = () => process.env.SD_DEMO_OTP !== "0";
 
 /** Dev-only OTP outbox (never persisted, never shown in production). */
 const g = globalThis as any;
@@ -174,6 +177,8 @@ function issueCode(c: Custody, actorId: string, isResend: boolean): string {
   c.otp = {
     hash: otpHash(c, code, c.snapshotHash), issuedAt: nowIso(), expiresAt: addMinutes(nowIso(), s.ttlMinutes), attempts: 0,
     resends: isResend ? (c.otp?.resends ?? 0) + 1 : c.otp?.resends ?? 0, lastSentAt: nowIso(), snapshotHash: c.snapshotHash, used: false,
+    // Demo environment only (no real email/SMS gateway): keep the code so the employee can see it on screen.
+    ...(demoOtpVisible() ? { demoCode: code } : {}),
   };
   toPending(c, actorId);
   const items = c.items.filter((i) => !i.returnedAt).map((i) => `${i.tag} (${i.description}, ${i.condition}${i.accessories.length ? ", " + i.accessories.join("/") : ""})`).join("; ");
@@ -258,6 +263,7 @@ export function verifyOtp(actor: User, id: string, code: string) {
     deny(`رمز غير صحيح (المحاولات المتبقية ${Math.max(0, s.maxAttempts - o.attempts)})`, `Invalid code (${Math.max(0, s.maxAttempts - o.attempts)} attempts left)`, `wrong code attempt ${o.attempts}`);
   }
   o.used = true;
+  delete o.demoCode;
   confirm(c, actor, "digital");
   return c;
 }

@@ -1,3 +1,4 @@
+import { syncDb } from "@/lib/remote";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { requireUser, i18n, run, str } from "@/lib/session";
@@ -14,7 +15,8 @@ import { PageHeader, Card, Badge, KV, Notice, Req, Empty } from "@/components/ui
 
 const STAGES = ["Submitted", "ManagerReview", "Approval", "Scheduled", "Executing", "Testing", "Completed", "RolledBack", "Rejected"];
 
-export default function ChangeWorkspace({ params }: { params: { id: string } }) {
+export default async function ChangeWorkspace({ params }: { params: { id: string } }) {
+  await syncDb();
   const user = requireUser();
   const { t, lang, calendar } = i18n();
   const tk = T.getTicket(params.id);

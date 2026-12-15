@@ -1,3 +1,4 @@
+import { syncDb } from "@/lib/remote";
 import Link from "next/link";
 import { requireUser, i18n } from "@/lib/session";
 import { can } from "@/lib/rbac";
@@ -6,7 +7,8 @@ import { userName } from "@/lib/directory";
 import { fmtDate } from "@/lib/i18n";
 import { PageHeader, Card, Badge, Empty, Req, Tabs } from "@/components/ui";
 
-export default function Kb({ searchParams }: { searchParams: { q?: string; view?: string } }) {
+export default async function Kb({ searchParams }: { searchParams: { q?: string; view?: string } }) {
+  await syncDb();
   const user = requireUser("kb.read");
   const { t, lang, calendar } = i18n();
   const editor = can(user, "kb.write") || can(user, "kb.approve");

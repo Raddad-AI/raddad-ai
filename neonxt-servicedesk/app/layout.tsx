@@ -1,3 +1,4 @@
+import { syncDb } from "@/lib/remote";
 import "./globals.css";
 import type { ReactNode } from "react";
 import "@/lib/boot";
@@ -12,7 +13,8 @@ const plex = Readex_Pro({ subsets: ["arabic", "latin"], weight: ["300", "400", "
 export const dynamic = "force-dynamic";
 export const metadata = { title: "NEONXT ITSM · BCare", icons: { icon: "/brand/bcare-icon.svg" } };
 
-export default function RootLayout({ children }: { children: ReactNode }) {
+export default async function RootLayout({ children }: { children: ReactNode }) {
+  await syncDb();
   startScheduler();
   const { lang, dir } = i18n();
   const user = currentUser();

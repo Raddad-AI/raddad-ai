@@ -60,6 +60,7 @@ export function saveAttachment(
       fs.mkdirSync(DIR(), { recursive: true });
       a.storedPath = path.join(DIR(), id);
       fs.writeFileSync(a.storedPath, file.bytes);
+      (g.__sdPendingFiles ??= {})[id] = file.bytes; // mirrored to the shared store by flushDb()
     } else {
       (g.__sdMemFiles ??= {})[id] = file.bytes;
       a.storedPath = `mem:${id}`;

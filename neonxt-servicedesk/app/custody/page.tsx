@@ -1,3 +1,4 @@
+import { syncDb } from "@/lib/remote";
 import Link from "next/link";
 import { redirect } from "next/navigation";
 import { requireUser, i18n } from "@/lib/session";
@@ -11,7 +12,8 @@ import { SBadge, qs } from "../assets/_shared";
 
 const KEYS = ["status", "method", "employee", "department", "branch", "location", "from", "to"] as const;
 
-export default function CustodyList({ searchParams }: { searchParams: Record<string, string | undefined> }) {
+export default async function CustodyList({ searchParams }: { searchParams: Record<string, string | undefined> }) {
+  await syncDb();
   const user = requireUser();
   if (!can(user, "custody.manage") && !can(user, "asset.view")) redirect("/custody/mine");
   const { t, lang, calendar } = i18n();

@@ -1,3 +1,4 @@
+import { syncDb } from "@/lib/remote";
 import { notFound } from "next/navigation";
 import { requireUser, i18n, run, str } from "@/lib/session";
 import { departments, getUser, teams, users } from "@/lib/directory";
@@ -6,7 +7,8 @@ import { APPROVER_GROUPS, searchAudit, updateUser } from "@/lib/modules/admin";
 import { fmtDate } from "@/lib/i18n";
 import { PageHeader, Card, Req, KV } from "@/components/ui";
 
-export default function EditUser({ params }: { params: { id: string } }) {
+export default async function EditUser({ params }: { params: { id: string } }) {
+  await syncDb();
   const me = requireUser("admin.users.manage");
   const { t, lang, calendar } = i18n();
   const u = getUser(params.id);

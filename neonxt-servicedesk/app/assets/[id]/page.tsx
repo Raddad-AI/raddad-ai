@@ -1,3 +1,4 @@
+import { syncDb } from "@/lib/remote";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { requireUser, i18n, run, str, num } from "@/lib/session";
@@ -13,7 +14,8 @@ import { fmtDate, fmtMoney } from "@/lib/i18n";
 import { PageHeader, Card, KV, Req, Empty, Field, Notice } from "@/components/ui";
 import { SBadge, tr } from "../_shared";
 
-export default function AssetDetail({ params }: { params: { id: string } }) {
+export default async function AssetDetail({ params }: { params: { id: string } }) {
+  await syncDb();
   const user = requireUser("asset.view");
   const { t, lang, calendar } = i18n();
   const a = getAsset(params.id);

@@ -1,3 +1,4 @@
+import { syncDb } from "@/lib/remote";
 import { notFound } from "next/navigation";
 import { requireUser, i18n, run, str } from "@/lib/session";
 import { canUseTemplate, getTemplate, getVersion } from "@/lib/modules/catalog";
@@ -9,7 +10,8 @@ import { isStaff } from "@/lib/rbac";
 import { PageHeader, Card, Notice, Req } from "@/components/ui";
 import { DynamicForm } from "@/components/DynamicForm";
 
-export default function NewRequest({ params }: { params: { templateId: string } }) {
+export default async function NewRequest({ params }: { params: { templateId: string } }) {
+  await syncDb();
   const user = requireUser("portal.use");
   const { t, lang } = i18n();
   const tpl = getTemplate(params.templateId);

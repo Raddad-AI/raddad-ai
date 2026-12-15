@@ -1,3 +1,4 @@
+import { syncDb } from "@/lib/remote";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { requireUser, i18n, run, str, num } from "@/lib/session";
@@ -11,7 +12,8 @@ import { VenTabs } from "@/app/licenses/_parts/LicTabs";
 
 const ERP = [["prRef", "PR"], ["prStatus", "PR status"], ["poRef", "PO"], ["poStatus", "PO status"], ["invoiceRef", "Invoice"], ["invoiceStatus", "Invoice status"], ["paymentRef", "Payment"], ["paymentStatus", "Payment status"]] as const;
 
-export default function PurchasePage({ params }: { params: { id: string } }) {
+export default async function PurchasePage({ params }: { params: { id: string } }) {
+  await syncDb();
   const user = requireUser("vendor.view");
   const { t, lang, calendar } = i18n();
   const p = getPurchase(params.id);

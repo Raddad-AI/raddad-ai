@@ -1,3 +1,4 @@
+import { syncDb } from "@/lib/remote";
 import Link from "next/link";
 import { redirect } from "next/navigation";
 import { currentUser, i18n } from "@/lib/session";
@@ -9,7 +10,8 @@ import { PageHeader, Card, Stat } from "@/components/ui";
 import { TicketTable } from "@/components/TicketTable";
 import { Icon } from "@/components/Icon";
 
-export default function Home() {
+export default async function Home() {
+  await syncDb();
   const user = currentUser();
   if (!user) redirect("/login");
   const { t, lang, calendar } = i18n();

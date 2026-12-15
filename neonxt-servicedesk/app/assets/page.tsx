@@ -1,3 +1,4 @@
+import { syncDb } from "@/lib/remote";
 import Link from "next/link";
 import { requireUser, i18n } from "@/lib/session";
 import { can } from "@/lib/rbac";
@@ -7,7 +8,8 @@ import { fmtDate } from "@/lib/i18n";
 import { PageHeader, Card, Stat, Req, Empty } from "@/components/ui";
 import { SBadge, pickFilter, qs } from "./_shared";
 
-export default function AssetsPage({ searchParams }: { searchParams: Record<string, string | undefined> }) {
+export default async function AssetsPage({ searchParams }: { searchParams: Record<string, string | undefined> }) {
+  await syncDb();
   const user = requireUser("asset.view");
   const { t, lang, calendar } = i18n();
   const f = pickFilter(searchParams);

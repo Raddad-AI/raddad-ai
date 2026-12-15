@@ -1,3 +1,4 @@
+import { syncDb } from "@/lib/remote";
 import Link from "next/link";
 import { requireUser, i18n, run, str } from "@/lib/session";
 import { changeTypes, createChangeType, draftOf, typeVersion } from "@/lib/modules/changes";
@@ -6,7 +7,8 @@ import { teams } from "@/lib/directory";
 import { fmtDate } from "@/lib/i18n";
 import { PageHeader, Card, Badge, Req } from "@/components/ui";
 
-export default function ChangeRules() {
+export default async function ChangeRules() {
+  await syncDb();
   const user = requireUser("change.rules.manage");
   const { t, lang, calendar } = i18n();
   const list = [...changeTypes()].sort((a, b) => a.templateKey.localeCompare(b.templateKey) || (typeVersion(a.id)?.body.order ?? 0) - (typeVersion(b.id)?.body.order ?? 0));

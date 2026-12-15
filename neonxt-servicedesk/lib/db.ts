@@ -48,11 +48,25 @@ export function db(): DbShape {
 }
 
 export function persist() {
+  g.__sdDirty = true; // picked up by flushDb() (shared store on serverless hosts)
   if (memoryOnly()) return;
   fs.mkdirSync(path.dirname(FILE), { recursive: true });
   const tmp = `${FILE}.${process.pid}.${Date.now()}.${Math.random().toString(36).slice(2)}.tmp`;
   fs.writeFileSync(tmp, JSON.stringify(g.__sdDb));
   fs.renameSync(tmp, FILE);
+}
+
+/** Replace the in-memory document with one loaded from the shared store. */
+export function replaceDb(d: DbShape) {
+  g.__sdDb = d;
+  g.__sdDirty = false;
+  if (memoryOnly()) return;
+  try {
+    fs.mkdirSync(path.dirname(FILE), { recursive: true });
+    fs.writeFileSync(FILE, JSON.stringify(d));
+  } catch {
+    /* local cache only */
+  }
 }
 
 /** Reset to seed data (admin action & tests). */

@@ -1,3 +1,4 @@
+import { syncDb } from "@/lib/remote";
 import { requireUser, i18n } from "@/lib/session";
 import { assetRow, filterAssets, VIEWS, al } from "@/lib/modules/assets";
 import { audit } from "@/lib/audit";
@@ -7,7 +8,8 @@ import { PrintButton } from "../PrintButton";
 import { pickFilter } from "../_shared";
 
 /** BR-09-22 printable (PDF) asset report for the current filter. */
-export default function PrintAssets({ searchParams }: { searchParams: Record<string, string | undefined> }) {
+export default async function PrintAssets({ searchParams }: { searchParams: Record<string, string | undefined> }) {
+  await syncDb();
   const user = requireUser("asset.view");
   const { t, lang, calendar } = i18n();
   const f = pickFilter(searchParams);

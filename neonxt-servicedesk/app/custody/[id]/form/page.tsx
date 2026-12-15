@@ -1,3 +1,4 @@
+import { syncDb } from "@/lib/remote";
 import { notFound, redirect } from "next/navigation";
 import { requireUser, i18n } from "@/lib/session";
 import { canViewCustody, getCustody } from "@/lib/modules/custody";
@@ -8,7 +9,8 @@ import { fmtDate } from "@/lib/i18n";
 import { PrintButton } from "../../../assets/PrintButton";
 
 /** BR-09-09 printable paper handover form (assets, condition, accessories, terms, signatures). */
-export default function HandoverForm({ params }: { params: { id: string } }) {
+export default async function HandoverForm({ params }: { params: { id: string } }) {
+  await syncDb();
   const user = requireUser();
   const { t, lang, calendar } = i18n();
   const c = getCustody(params.id);

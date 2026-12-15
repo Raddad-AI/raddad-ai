@@ -1,3 +1,4 @@
+import { syncDb } from "@/lib/remote";
 import Link from "next/link";
 import { requireUser, i18n } from "@/lib/session";
 import { can } from "@/lib/rbac";
@@ -7,7 +8,8 @@ import { vendors, licSettings, getVendor, daysTo } from "@/lib/modules/vendors";
 import { PageHeader, Card, Stat, Badge, Req } from "@/components/ui";
 import { LicTabs } from "./_parts/LicTabs";
 
-export default function LicenseDashboard({ searchParams }: { searchParams: { vendorId?: string; unit?: string } }) {
+export default async function LicenseDashboard({ searchParams }: { searchParams: { vendorId?: string; unit?: string } }) {
+  await syncDb();
   const user = requireUser("license.view");
   const { t, lang, calendar } = i18n();
   const cost = can(user, "license.cost.view");

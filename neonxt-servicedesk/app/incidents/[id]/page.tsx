@@ -1,4 +1,6 @@
+import { syncDb } from "@/lib/remote";
 import Link from "next/link";
+import { linkHref } from "@/lib/links";
 import { notFound } from "next/navigation";
 import { requireUser, i18n, run, str } from "@/lib/session";
 import * as T from "@/lib/modules/tickets";
@@ -13,7 +15,8 @@ import { fmtDate, fmtMinutes, label } from "@/lib/i18n";
 import { PageHeader, Card, Badge, KV, Notice, Req, Empty } from "@/components/ui";
 import { TERMINAL_STATUSES } from "@/lib/types";
 
-export default function IncidentWorkspace({ params }: { params: { id: string } }) {
+export default async function IncidentWorkspace({ params }: { params: { id: string } }) {
+  await syncDb();
   const user = requireUser();
   const { t, lang, calendar } = i18n();
   const tk = T.getTicket(params.id);
@@ -127,7 +130,7 @@ export default function IncidentWorkspace({ params }: { params: { id: string } }
               </form>
             </Card>)}
           <Card title={<>{t("الروابط", "Links")}<Req ids="BR-06-03" /></>}>
-            <ul className="mb-3 space-y-1 text-sm">{tk.links.map((l, i) => <li key={i}><Badge tone="Normal">{l.type}</Badge> <Link className="link" href={l.type === "problem" ? `/problems/${l.id}` : l.type === "kb" ? `/kb/${l.id}` : l.type === "change" ? `/changes/${l.id}` : `/incidents/${l.id}`}>{l.id}</Link></li>)}{!tk.links.length && <li className="text-slate-500">—</li>}</ul>
+            <ul className="mb-3 space-y-1 text-sm">{tk.links.map((l, i) => <li key={i}><Badge tone="Normal">{l.type}</Badge> <Link className="link" href={linkHref(l.type, l.id)}>{l.id}</Link></li>)}{!tk.links.length && <li className="text-slate-500">—</li>}</ul>
             <p className="mb-2 text-xs text-slate-500">{t("الربط لا يغلق المشكلة أو التغيير أو المقال تلقائيًا.", "Linking never closes the problem, change or article automatically.")}</p>
             {staff && (
               <form action={link} className="space-y-2">

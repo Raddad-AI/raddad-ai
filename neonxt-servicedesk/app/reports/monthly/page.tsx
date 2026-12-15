@@ -1,3 +1,4 @@
+import { syncDb } from "@/lib/remote";
 import { redirect } from "next/navigation";
 import { requireUser, i18n } from "@/lib/session";
 import { can } from "@/lib/rbac";
@@ -8,7 +9,8 @@ import { METRIC_DEFINITIONS, monthlyReport, drill } from "@/lib/modules/reports"
 import { PageHeader, Card, Req } from "@/components/ui";
 import { PrintButton } from "./PrintButton";
 
-export default function Monthly({ searchParams }: { searchParams: { month?: string } }) {
+export default async function Monthly({ searchParams }: { searchParams: { month?: string } }) {
+  await syncDb();
   const user = requireUser();
   if (!can(user, "reports.view.own")) redirect("/forbidden");
   const { t, lang, calendar } = i18n();

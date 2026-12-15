@@ -1,9 +1,11 @@
+import { syncDb } from "@/lib/remote";
 import { requireUser, i18n } from "@/lib/session";
 import { revealActivationKey, getEntitlement, canExplicit } from "@/lib/modules/licenses";
 import { PageHeader, Card, Notice, Req } from "@/components/ui";
 
 /** Restricted secure-store view: rendered on demand, never in lists/reports/notifications; each view is audited without the value. */
-export default function RevealKey({ params }: { params: { planId: string; entId: string } }) {
+export default async function RevealKey({ params }: { params: { planId: string; entId: string } }) {
+  await syncDb();
   const user = requireUser("license.view");
   const { t } = i18n();
   if (!canExplicit(user, "license.key.view")) return <Notice tone="error">{t("غير مصرح", "Not authorized")}</Notice>;

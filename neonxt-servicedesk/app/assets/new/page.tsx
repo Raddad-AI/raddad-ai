@@ -1,3 +1,4 @@
+import { syncDb } from "@/lib/remote";
 import Link from "next/link";
 import { requireUser, i18n, run, str, num } from "@/lib/session";
 import { activeFields, assetTypes, assetVendors, createAsset, getAssetType, importAssetsCsv, CONDITIONS, al, type Condition } from "@/lib/modules/assets";
@@ -7,7 +8,8 @@ import { PageHeader, Card, Field, Req, Notice } from "@/components/ui";
 import { DynamicForm } from "@/components/DynamicForm";
 import { tr, curLang } from "../_shared";
 
-export default function NewAsset({ searchParams }: { searchParams: { type?: string } }) {
+export default async function NewAsset({ searchParams }: { searchParams: { type?: string } }) {
+  await syncDb();
   requireUser("asset.manage");
   const { t, lang } = i18n();
   const types = assetTypes().filter((x) => x.active);

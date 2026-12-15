@@ -1,3 +1,4 @@
+import { syncDb } from "@/lib/remote";
 import { redirect } from "next/navigation";
 import { requireUser, i18n, run, str } from "@/lib/session";
 import { can, isStaff } from "@/lib/rbac";
@@ -9,7 +10,8 @@ import { licenseTemplateFields } from "@/lib/seed/licenses";
 import { DynamicForm } from "@/components/DynamicForm";
 import { PageHeader, Card, Req, Notice, Field } from "@/components/ui";
 
-export default function NewLicenseRequest({ searchParams }: { searchParams: { for?: string } }) {
+export default async function NewLicenseRequest({ searchParams }: { searchParams: { for?: string } }) {
+  await syncDb();
   const user = requireUser();
   if (!can(user, "license.request") && !can(user, "license.assign")) redirect("/forbidden");
   const { t, lang } = i18n();

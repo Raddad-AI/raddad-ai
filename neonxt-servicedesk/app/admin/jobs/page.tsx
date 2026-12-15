@@ -1,3 +1,4 @@
+import { syncDb } from "@/lib/remote";
 import { requireUser, i18n, run } from "@/lib/session";
 import { listJobs } from "@/lib/hooks";
 import { runAllJobs } from "@/lib/scheduler";
@@ -5,7 +6,8 @@ import { searchAudit } from "@/lib/modules/admin";
 import { fmtDate } from "@/lib/i18n";
 import { PageHeader, Card, Req } from "@/components/ui";
 
-export default function Jobs() {
+export default async function Jobs() {
+  await syncDb();
   const user = requireUser("admin.jobs");
   const { t, lang, calendar } = i18n();
   async function runAll() {

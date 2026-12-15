@@ -1,3 +1,4 @@
+import { syncDb } from "@/lib/remote";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { requireUser, i18n, run, str } from "@/lib/session";
@@ -8,7 +9,8 @@ import { getVendorTicket, getVendor, addVendorTicketUpdate, linkVendorTicket } f
 import { PageHeader, Card, Badge, Req, Field, KV } from "@/components/ui";
 import { VenTabs } from "@/app/licenses/_parts/LicTabs";
 
-export default function VendorTicketPage({ params }: { params: { id: string } }) {
+export default async function VendorTicketPage({ params }: { params: { id: string } }) {
+  await syncDb();
   const user = requireUser("vendor.view");
   const { t, lang, calendar } = i18n();
   const vt = getVendorTicket(params.id);

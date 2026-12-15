@@ -1,3 +1,4 @@
+import { syncDb } from "@/lib/remote";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { requireUser, i18n, run, str } from "@/lib/session";
@@ -8,7 +9,8 @@ import { userName } from "@/lib/directory";
 import { fmtDate } from "@/lib/i18n";
 import { PageHeader, Card, Badge, Notice, Req } from "@/components/ui";
 
-export default function Article({ params, searchParams }: { params: { id: string }; searchParams: { edit?: string } }) {
+export default async function Article({ params, searchParams }: { params: { id: string }; searchParams: { edit?: string } }) {
+  await syncDb();
   const user = requireUser("kb.read");
   const { t, lang, calendar } = i18n();
   const a = K.getArticle(params.id);

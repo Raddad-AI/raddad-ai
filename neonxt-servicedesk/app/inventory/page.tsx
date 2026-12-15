@@ -1,3 +1,4 @@
+import { syncDb } from "@/lib/remote";
 import Link from "next/link";
 import { requireUser, i18n, run, str, num } from "@/lib/session";
 import { can } from "@/lib/rbac";
@@ -8,7 +9,8 @@ import { redirect } from "next/navigation";
 import { PageHeader, Card, Req, Stat, Field, Badge } from "@/components/ui";
 import { SBadge, tr } from "../assets/_shared";
 
-export default function InventoryPage({ searchParams }: { searchParams: { branch?: string; low?: string } }) {
+export default async function InventoryPage({ searchParams }: { searchParams: { branch?: string; low?: string } }) {
+  await syncDb();
   const user = requireUser();
   if (!can(user, "inventory.manage") && !can(user, "asset.view")) redirect("/forbidden");
   const { t, lang, calendar } = i18n();

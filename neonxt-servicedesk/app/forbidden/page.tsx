@@ -1,8 +1,10 @@
+import { syncDb } from "@/lib/remote";
 import Link from "next/link";
 import { i18n } from "@/lib/session";
 import { Icon } from "@/components/Icon";
 
-export default function Forbidden() {
+export default async function Forbidden() {
+  await syncDb();
   const { t } = i18n();
   return (
     <div className="mx-auto flex max-w-md flex-col items-center py-20 text-center">

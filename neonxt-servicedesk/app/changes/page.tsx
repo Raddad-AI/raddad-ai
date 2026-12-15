@@ -1,3 +1,4 @@
+import { syncDb } from "@/lib/remote";
 import Link from "next/link";
 import { redirect } from "next/navigation";
 import { requireUser, i18n } from "@/lib/session";
@@ -8,7 +9,8 @@ import { fmtDate, label } from "@/lib/i18n";
 import { PageHeader, Card, Stat, Badge, Empty, Req } from "@/components/ui";
 import { TERMINAL_STATUSES } from "@/lib/types";
 
-export default function Changes({ searchParams }: { searchParams: { stage?: string } }) {
+export default async function Changes({ searchParams }: { searchParams: { stage?: string } }) {
+  await syncDb();
   const user = requireUser();
   if (!can(user, "change.request") && !can(user, "ticket.view.all")) redirect("/forbidden");
   const { t, lang, calendar } = i18n();

@@ -7,6 +7,7 @@ import { getSettings } from "./settings";
 import { DomainError } from "./errors";
 import type { User } from "./types";
 import { assertCan } from "./rbac";
+import { syncDb, flushDb } from "./remote";
 
 export function getLang(): Lang {
   return cookies().get("sd_lang")?.value === "en" ? "en" : "ar";
@@ -38,7 +39,7 @@ export function requireUser(action?: string): User {
 }
 
 export function flash(kind: "ok" | "err", message: string) {
-  cookies().set("sd_flash", encodeURIComponent(JSON.stringify({ kind, message })), { path: "/", maxAge: 30 });
+  cookies().set("sd_flash", encodeURIComponent(JSON.stringify({ kind, message, n: Date.now() })), { path: "/", maxAge: 30 });
 }
 
 /**
@@ -46,6 +47,15 @@ export function flash(kind: "ok" | "err", message: string) {
  * On success optional message + redirect target.
  */
 export async function run(back: string, fn: (user: User) => unknown | Promise<unknown>, success?: string) {
+  await syncDb();
+  try {
+    await runInner(back, fn, success);
+  } finally {
+    await flushDb();
+  }
+}
+
+async function runInner(back: string, fn: (user: User) => unknown | Promise<unknown>, success?: string) {
   const user = currentUser();
   if (!user) redirect("/login");
   const lang = getLang();

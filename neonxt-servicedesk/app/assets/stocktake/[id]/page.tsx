@@ -1,3 +1,4 @@
+import { syncDb } from "@/lib/remote";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { requireUser, i18n, run, str } from "@/lib/session";
@@ -10,7 +11,8 @@ import { SBadge, tr } from "../../_shared";
 
 const DEFAULT_ACTION: Record<string, Stocktake["settlements"][number]["action"]> = { missing: "mark_lost", location_mismatch: "relocate", status_mismatch: "recover" };
 
-export default function StocktakeDetail({ params }: { params: { id: string } }) {
+export default async function StocktakeDetail({ params }: { params: { id: string } }) {
+  await syncDb();
   const user = requireUser("asset.view");
   const { t, lang, calendar } = i18n();
   const s = stocktakes().find((x) => x.id === params.id);

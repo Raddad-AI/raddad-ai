@@ -1,3 +1,4 @@
+import { syncDb } from "@/lib/remote";
 import Link from "next/link";
 import { requireUser, i18n, run, str } from "@/lib/session";
 import { can } from "@/lib/rbac";
@@ -7,7 +8,8 @@ import { fmtDate } from "@/lib/i18n";
 import { PageHeader, Card, Req, Empty } from "@/components/ui";
 import { SBadge, tr } from "../_shared";
 
-export default function StocktakeList() {
+export default async function StocktakeList() {
+  await syncDb();
   const user = requireUser("asset.view");
   const { t, lang, calendar } = i18n();
   const locs = Array.from(new Set(assets().map((a) => a.location).filter(Boolean))).sort();

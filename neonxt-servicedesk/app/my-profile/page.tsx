@@ -1,3 +1,4 @@
+import { syncDb } from "@/lib/remote";
 import { requireUser, i18n } from "@/lib/session";
 import { getUser, getDept, getBranch, users } from "@/lib/directory";
 import { profileSections } from "@/lib/registry";
@@ -7,7 +8,8 @@ import { PageHeader, Card, KV, Empty, Badge, Req } from "@/components/ui";
 import { label } from "@/lib/i18n";
 
 /** Employee IT profile (BR-13-23, BR-09-07): licenses, assets/custody, access & requests in one view. */
-export default function MyProfile({ searchParams }: { searchParams: { userId?: string } }) {
+export default async function MyProfile({ searchParams }: { searchParams: { userId?: string } }) {
+  await syncDb();
   const viewer = requireUser();
   const { t, lang } = i18n();
   const canOthers = isStaff(viewer) || can(viewer, "hr.view");

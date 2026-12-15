@@ -1,3 +1,4 @@
+import { syncDb } from "@/lib/remote";
 import Link from "next/link";
 import type { ReactNode } from "react";
 import { notFound } from "next/navigation";
@@ -26,7 +27,8 @@ async function patchDraft(id: string, lang: string, fn: (b: C.ChangeRuleBody) =>
 }
 const condText = (c: Condition) => `${c.field} ${c.op} ${Array.isArray(c.value) ? c.value.join("|") : c.value ?? ""}`;
 
-export default function RuleBuilder({ params }: { params: { id: string } }) {
+export default async function RuleBuilder({ params }: { params: { id: string } }) {
+  await syncDb();
   const user = requireUser("change.rules.manage");
   const { t, lang, calendar } = i18n();
   const type = C.getChangeType(params.id);

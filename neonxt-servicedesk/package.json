@@ -11,6 +11,7 @@
     "reset-data": "node -e \"require('fs').rmSync('data/db.json',{force:true});console.log('data reset')\""
   },
   "dependencies": {
+    "@netlify/blobs": "^10.7.13",
     "next": "14.2.35",
     "react": "18.3.1",
     "react-dom": "18.3.1"

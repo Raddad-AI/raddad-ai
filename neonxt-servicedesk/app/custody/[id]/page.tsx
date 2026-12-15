@@ -1,3 +1,4 @@
+import { syncDb } from "@/lib/remote";
 import Link from "next/link";
 import { notFound, redirect } from "next/navigation";
 import { requireUser, i18n, run, str } from "@/lib/session";
@@ -15,7 +16,8 @@ import { nowIso } from "@/lib/clock";
 import { PageHeader, Card, KV, Req, Notice, Field } from "@/components/ui";
 import { SBadge, lines, tr } from "../../assets/_shared";
 
-export default function CustodyDetail({ params }: { params: { id: string } }) {
+export default async function CustodyDetail({ params }: { params: { id: string } }) {
+  await syncDb();
   const user = requireUser();
   const { t, lang, calendar } = i18n();
   const c = getCustody(params.id);
@@ -118,6 +120,9 @@ export default function CustodyDetail({ params }: { params: { id: string } }) {
                 {!otpLive && <form action={aSend}><button className="btn-primary">{t("إرسال الإشعار ورمز التحقق", "Send acknowledgement & code")}</button></form>}
                 {c.otp && <form action={aResend}><button className="btn-secondary">{t("إعادة إرسال الرمز", "Resend code")}</button></form>}
               </div>
+              {self && c.otp?.demoCode && !c.otp.used && (
+                <div className="mt-3"><Notice tone="info">{t("بيئة تجريبية: لا توجد بوابة بريد أو رسائل حقيقية، لذلك يظهر رمز التحقق المرسل هنا:", "Demo environment: there is no real email/SMS gateway, so the code that was sent is shown here:")} <b className="font-mono tracking-widest">{c.otp.demoCode}</b></Notice></div>
+              )}
               {self && c.otp && (
                 <form action={aVerify} className="mt-3 flex gap-2">
                   <input name="code" required inputMode="numeric" pattern="[0-9]{6}" maxLength={6} className="input max-w-[10rem] text-center font-mono text-lg tracking-widest" placeholder="000000" autoComplete="one-time-code" />

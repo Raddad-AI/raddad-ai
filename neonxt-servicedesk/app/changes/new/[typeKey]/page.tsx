@@ -1,3 +1,4 @@
+import { syncDb } from "@/lib/remote";
 import { notFound } from "next/navigation";
 import { requireUser, i18n, run, str } from "@/lib/session";
 import { getChangeType, submitChange, typeVersion } from "@/lib/modules/changes";
@@ -7,7 +8,8 @@ import { users } from "@/lib/directory";
 import { PageHeader, Card, Notice, Req } from "@/components/ui";
 import { DynamicForm } from "@/components/DynamicForm";
 
-export default function NewChangeForm({ params }: { params: { typeKey: string } }) {
+export default async function NewChangeForm({ params }: { params: { typeKey: string } }) {
+  await syncDb();
   requireUser("change.request");
   const { t, lang } = i18n();
   const ct = getChangeType(params.typeKey);

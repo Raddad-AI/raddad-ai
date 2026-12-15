@@ -1,3 +1,4 @@
+import { syncDb } from "@/lib/remote";
 import { notFound, redirect } from "next/navigation";
 import { requireUser, i18n } from "@/lib/session";
 import { canViewCustody, getCustody } from "@/lib/modules/custody";
@@ -9,7 +10,8 @@ import { Notice } from "@/components/ui";
 import { PrintButton } from "../../../assets/PrintButton";
 
 /** BR-09-12 / BR-09-16: PDF-style handover receipt or return proof (printable), per permission. */
-export default function Receipt({ params, searchParams }: { params: { id: string }; searchParams: { proof?: string } }) {
+export default async function Receipt({ params, searchParams }: { params: { id: string }; searchParams: { proof?: string } }) {
+  await syncDb();
   const user = requireUser();
   const { t, lang, calendar } = i18n();
   const c = getCustody(params.id);

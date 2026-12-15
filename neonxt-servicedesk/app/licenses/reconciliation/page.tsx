@@ -1,3 +1,4 @@
+import { syncDb } from "@/lib/remote";
 import Link from "next/link";
 import { requireUser, i18n, run, str } from "@/lib/session";
 import { can, assertCan } from "@/lib/rbac";
@@ -8,7 +9,8 @@ import { licSettings } from "@/lib/modules/vendors";
 import { PageHeader, Card, Badge, Req, Field, Notice } from "@/components/ui";
 import { LicTabs } from "../_parts/LicTabs";
 
-export default function Reconciliation() {
+export default async function Reconciliation() {
+  await syncDb();
   const user = requireUser("license.view");
   const { t, lang, calendar } = i18n();
   const back = "/licenses/reconciliation";

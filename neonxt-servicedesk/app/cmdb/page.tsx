@@ -1,3 +1,4 @@
+import { syncDb } from "@/lib/remote";
 import Link from "next/link";
 import { requireUser, i18n, run, str } from "@/lib/session";
 import { assertCan, can } from "@/lib/rbac";
@@ -8,7 +9,8 @@ import { fmtDate } from "@/lib/i18n";
 import { PageHeader, Card, Badge, Stat, Empty, Req } from "@/components/ui";
 import { MapTree } from "./_tree";
 
-export default function Cmdb({ searchParams }: { searchParams: { type?: string; q?: string } }) {
+export default async function Cmdb({ searchParams }: { searchParams: { type?: string; q?: string } }) {
+  await syncDb();
   const user = requireUser("cmdb.view");
   const { t, lang, calendar } = i18n();
   const manage = can(user, "cmdb.manage");

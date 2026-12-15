@@ -1,9 +1,11 @@
+import { syncDb } from "@/lib/remote";
 import { requireUser, i18n, run, str, num } from "@/lib/session";
 import { automationRules, saveAutomationRule, testRule, setRuleEnabled } from "@/lib/modules/automation";
 import { fmtDate } from "@/lib/i18n";
 import { PageHeader, Card, Badge, Req, Notice } from "@/components/ui";
 
-export default function AutomationAdmin({ searchParams }: { searchParams: { edit?: string } }) {
+export default async function AutomationAdmin({ searchParams }: { searchParams: { edit?: string } }) {
+  await syncDb();
   requireUser("automation.manage");
   const { t, lang, calendar } = i18n();
   const rules = [...automationRules()].sort((a, b) => a.order - b.order);

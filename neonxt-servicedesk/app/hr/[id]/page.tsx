@@ -1,3 +1,4 @@
+import { syncDb } from "@/lib/remote";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { requireUser, i18n, run, str } from "@/lib/session";
@@ -11,7 +12,8 @@ import { getUser, getDept, userName } from "@/lib/directory";
 import { fmtDate, fmtMinutes, label } from "@/lib/i18n";
 import { PageHeader, Card, Badge, KV, Notice, Req, Empty } from "@/components/ui";
 
-export default function HrCasePage({ params }: { params: { id: string } }) {
+export default async function HrCasePage({ params }: { params: { id: string } }) {
+  await syncDb();
   const user = requireUser("hr.view");
   const { t, lang, calendar } = i18n();
   const c = HR.getCase(params.id);

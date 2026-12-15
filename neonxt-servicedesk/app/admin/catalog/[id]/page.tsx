@@ -1,3 +1,4 @@
+import { syncDb } from "@/lib/remote";
 import { notFound } from "next/navigation";
 import { requireUser, i18n, run, str } from "@/lib/session";
 import { getTemplate, versions, latestDraft, getVersion, ensureDraft, updateDraft, publishDraft, validateVersion, setTemplateActive, setAudience } from "@/lib/modules/catalog";
@@ -10,7 +11,8 @@ import type { Role } from "@/lib/types";
 
 const ROLES: Role[] = ["requester", "specialist", "manager", "approver", "admin", "auditor"];
 
-export default function TemplateAdmin({ params }: { params: { id: string } }) {
+export default async function TemplateAdmin({ params }: { params: { id: string } }) {
+  await syncDb();
   const viewer = requireUser("catalog.manage");
   const { t, lang, calendar } = i18n();
   const tpl = getTemplate(params.id);

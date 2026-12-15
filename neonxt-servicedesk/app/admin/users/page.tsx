@@ -1,10 +1,12 @@
+import { syncDb } from "@/lib/remote";
 import Link from "next/link";
 import { requireUser, i18n } from "@/lib/session";
 import { getDept, getTeam, userName, users } from "@/lib/directory";
 import { permissionMatrix } from "@/lib/modules/admin";
 import { PageHeader, Card, Badge, Req, Tabs } from "@/components/ui";
 
-export default function Users({ searchParams }: { searchParams: { tab?: string; q?: string } }) {
+export default async function Users({ searchParams }: { searchParams: { tab?: string; q?: string } }) {
+  await syncDb();
   requireUser("admin.users.manage");
   const { t, lang } = i18n();
   const tab = searchParams.tab ?? "users";

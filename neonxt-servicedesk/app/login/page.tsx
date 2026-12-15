@@ -1,3 +1,4 @@
+import { syncDb } from "@/lib/remote";
 import { cookies } from "next/headers";
 import { redirect } from "next/navigation";
 import "@/lib/boot";
@@ -7,6 +8,7 @@ import { audit } from "@/lib/audit";
 import { Flash } from "@/components/Flash";
 import { Icon } from "@/components/Icon";
 import type { User } from "@/lib/types";
+import { flushDb, syncDb as syncShared } from "@/lib/remote";
 
 /**
  * MVP sign-in: pick a demo identity. Production uses the corporate IdP (SSO / Azure AD – BR-14-03);
@@ -24,13 +26,16 @@ const ROLE: Record<string, [string, string]> = {
   approver: ["معتمد", "Approver"], admin: ["مسؤول", "Admin"], auditor: ["مراجع", "Auditor"],
 };
 
-export default function Login() {
+export default async function Login() {
+  await syncDb();
   const { t, lang } = i18n();
   async function signIn(fd: FormData) {
     "use server";
+    await syncShared();
     const id = String(fd.get("userId"));
     cookies().set("sd_user", id, { path: "/", httpOnly: true, sameSite: "lax", maxAge: 60 * 60 * 12 });
     audit(id, "auth.login", "user", id);
+    await flushDb();
     redirect("/");
   }
   const list = users().filter((u) => u.status === "active");
@@ -77,7 +82,7 @@ export default function Login() {
           <a href={`/api/lang?to=${lang === "ar" ? "en" : "ar"}`} className="btn-ghost h-8 px-2.5 text-[12.5px]"><Icon name="globe" size={16} />{lang === "ar" ? "English" : "العربية"}</a>
         </div>
         <div className="mx-auto w-full max-w-2xl flex-1 px-6 pb-12 md:px-10">
-          <Flash />
+          <Flash raw={cookies().get("sd_flash")?.value} />
           <h2 className="text-[22px] font-semibold tracking-tight text-slate-900">{t("تسجيل الدخول", "Sign in")}</h2>
           <p className="mt-1 text-[13.5px] text-slate-500">{t("بيئة تجريبية: اختر أحد الحسابات للدخول بصلاحياته. في بيئة الإنتاج يتم الدخول عبر حساب الشركة الموحد.", "Demo environment: choose an account to sign in with its permissions. Production uses corporate single sign-on.")}</p>
 

@@ -1,3 +1,4 @@
+import { syncDb } from "@/lib/remote";
 import { requireUser, i18n, run, str, num } from "@/lib/session";
 import { slaPolicies, updatePriorityMatrix, updateSlaPolicy } from "@/lib/modules/sla";
 import { getSettings } from "@/lib/settings";
@@ -8,7 +9,8 @@ import type { Level, Priority } from "@/lib/types";
 const LEVELS: Level[] = ["High", "Medium", "Low"];
 const PRIOS: Priority[] = ["Critical", "High", "Normal", "Low"];
 
-export default function SlaAdmin() {
+export default async function SlaAdmin() {
+  await syncDb();
   requireUser("sla.manage");
   const { t, lang } = i18n();
   const m = getSettings().priorityMatrix;

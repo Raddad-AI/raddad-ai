@@ -1,3 +1,4 @@
+import { syncDb } from "@/lib/remote";
 import Link from "next/link";
 import { requireUser, i18n, run, str } from "@/lib/session";
 import { can } from "@/lib/rbac";
@@ -6,7 +7,8 @@ import { vendors, vendorTickets, getVendor, createVendorTicket } from "@/lib/mod
 import { PageHeader, Card, Badge, Req, Field, Empty } from "@/components/ui";
 import { VenTabs } from "@/app/licenses/_parts/LicTabs";
 
-export default function VendorTickets() {
+export default async function VendorTickets() {
+  await syncDb();
   const user = requireUser("vendor.view");
   const { t, lang, calendar } = i18n();
   async function create(fd: FormData) {

@@ -1,3 +1,4 @@
+import { cookies } from "next/headers";
 import Link from "next/link";
 import type { ReactNode } from "react";
 import { NAV } from "./nav";
@@ -88,7 +89,7 @@ export function Shell({ user, lang, children }: { user: User; lang: Lang; childr
         </header>
 
         <main className="mx-auto w-full max-w-[1280px] flex-1 px-4 py-6 md:px-8 md:py-8">
-          <Flash />
+          <Flash raw={cookies().get("sd_flash")?.value} />
           {children}
         </main>
       </div>

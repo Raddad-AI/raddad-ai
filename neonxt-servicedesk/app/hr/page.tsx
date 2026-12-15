@@ -1,3 +1,4 @@
+import { syncDb } from "@/lib/remote";
 import Link from "next/link";
 import { requireUser, i18n, run, str, num } from "@/lib/session";
 import * as HR from "@/lib/modules/hr";
@@ -7,7 +8,8 @@ import { nowIso } from "@/lib/clock";
 import { fmtDate } from "@/lib/i18n";
 import { PageHeader, Card, Badge, Tabs, Empty, Req, Field, Notice } from "@/components/ui";
 
-export default function HrPage({ searchParams }: { searchParams: { tab?: string; edit?: string } }) {
+export default async function HrPage({ searchParams }: { searchParams: { tab?: string; edit?: string } }) {
+  await syncDb();
   const user = requireUser("hr.view");
   const { t, lang, calendar } = i18n();
   const tab = searchParams.tab ?? "cases";

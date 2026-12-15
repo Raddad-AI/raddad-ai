@@ -1,3 +1,4 @@
+import { syncDb } from "@/lib/remote";
 import Link from "next/link";
 import { requireUser, i18n } from "@/lib/session";
 import { breakdown, filterAssets, getAssetType, maintenanceReport, al, ALLOCATIONS, CONDITIONS, SERVICES } from "@/lib/modules/assets";
@@ -14,7 +15,8 @@ function Table({ title, rows, req }: { title: string; rows: { label: string; cou
   );
 }
 
-export default function AssetReports() {
+export default async function AssetReports() {
+  await syncDb();
   const user = requireUser("asset.view");
   const { t, lang } = i18n();
   const all = filterAssets(user, {});

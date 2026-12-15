@@ -1,3 +1,4 @@
+import { syncDb } from "@/lib/remote";
 import Link from "next/link";
 import { notFound, redirect } from "next/navigation";
 import { requireUser, i18n, run, str, num } from "@/lib/session";
@@ -9,7 +10,8 @@ import { purchases, getPurchase } from "@/lib/modules/vendors";
 import * as L from "@/lib/modules/licenses";
 import { PageHeader, Card, Badge, Req, KV, Notice } from "@/components/ui";
 
-export default function RequestPage({ params }: { params: { id: string } }) {
+export default async function RequestPage({ params }: { params: { id: string } }) {
+  await syncDb();
   const user = requireUser();
   const { t, lang, calendar } = i18n();
   const r = L.getRequest(params.id);

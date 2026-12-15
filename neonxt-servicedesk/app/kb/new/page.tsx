@@ -1,8 +1,10 @@
+import { syncDb } from "@/lib/remote";
 import { requireUser, i18n, run, str } from "@/lib/session";
 import { createArticle } from "@/lib/modules/knowledge";
 import { PageHeader, Card, Req } from "@/components/ui";
 
-export default function NewArticle({ searchParams }: { searchParams: { problemId?: string } }) {
+export default async function NewArticle({ searchParams }: { searchParams: { problemId?: string } }) {
+  await syncDb();
   requireUser("kb.write");
   const { t, lang } = i18n();
   async function create(fd: FormData) {

@@ -1,3 +1,4 @@
+import { syncDb } from "@/lib/remote";
 import Link from "next/link";
 import { requireUser, i18n, run, str, num } from "@/lib/session";
 import { getSettings } from "@/lib/settings";
@@ -9,7 +10,8 @@ import { PageHeader, Card, Req, Field, Notice, Badge } from "@/components/ui";
 const DAYS: [string, string][] = [["الأحد", "Sun"], ["الاثنين", "Mon"], ["الثلاثاء", "Tue"], ["الأربعاء", "Wed"], ["الخميس", "Thu"], ["الجمعة", "Fri"], ["السبت", "Sat"]];
 const list = (s: string) => s.split(/[\s,]+/).map((x) => x.trim().toLowerCase().replace(/^\./, "")).filter(Boolean);
 
-export default function SettingsPage() {
+export default async function SettingsPage() {
+  await syncDb();
   requireUser("admin.settings");
   const { t, lang, calendar } = i18n();
   const s = getSettings();

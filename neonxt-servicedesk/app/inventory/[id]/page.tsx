@@ -1,3 +1,4 @@
+import { syncDb } from "@/lib/remote";
 import Link from "next/link";
 import { notFound, redirect } from "next/navigation";
 import { requireUser, i18n, run, num } from "@/lib/session";
@@ -8,7 +9,8 @@ import { fmtDate } from "@/lib/i18n";
 import { PageHeader, Card, KV, Req, Empty } from "@/components/ui";
 import { SBadge, tr } from "../../assets/_shared";
 
-export default function ItemPage({ params }: { params: { id: string } }) {
+export default async function ItemPage({ params }: { params: { id: string } }) {
+  await syncDb();
   const user = requireUser();
   if (!can(user, "inventory.manage") && !can(user, "asset.view")) redirect("/forbidden");
   const { t, lang, calendar } = i18n();

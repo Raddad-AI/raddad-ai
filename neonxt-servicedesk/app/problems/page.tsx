@@ -1,3 +1,4 @@
+import { syncDb } from "@/lib/remote";
 import Link from "next/link";
 import { redirect } from "next/navigation";
 import { requireUser, i18n, run, str } from "@/lib/session";
@@ -9,7 +10,8 @@ import { fmtDate } from "@/lib/i18n";
 import { PageHeader, Card, Stat, Badge, Empty, Req } from "@/components/ui";
 import { TERMINAL_STATUSES } from "@/lib/types";
 
-export default function Problems() {
+export default async function Problems() {
+  await syncDb();
   const user = requireUser();
   if (!canViewProblems(user)) redirect("/forbidden");
   const { t, lang, calendar } = i18n();

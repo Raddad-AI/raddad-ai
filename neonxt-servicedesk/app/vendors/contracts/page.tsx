@@ -1,3 +1,4 @@
+import { syncDb } from "@/lib/remote";
 import Link from "next/link";
 import { requireUser, i18n, run, str, num } from "@/lib/session";
 import { can } from "@/lib/rbac";
@@ -7,7 +8,8 @@ import { contracts, vendors, getVendor, saveContract, daysTo, renewalJob } from 
 import { PageHeader, Card, Badge, Req, Field } from "@/components/ui";
 import { VenTabs } from "@/app/licenses/_parts/LicTabs";
 
-export default function ContractsPage() {
+export default async function ContractsPage() {
+  await syncDb();
   const user = requireUser("vendor.view");
   const { t, lang, calendar } = i18n();
   async function create(fd: FormData) {

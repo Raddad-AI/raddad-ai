@@ -1,18 +1,39 @@
 "use client";
 import { useEffect, useState } from "react";
 
-/** Reads the one-shot flash cookie set by server actions and shows it as an inline toast. */
-export function Flash() {
-  const [msg, setMsg] = useState<{ kind: "ok" | "err"; message: string } | null>(null);
-  useEffect(() => {
-    const m = document.cookie.split("; ").find((c) => c.startsWith("sd_flash="));
-    if (m) {
+type Msg = { kind: "ok" | "err"; message: string };
+
+function parse(raw: string): Msg | null {
+  let v = raw;
+  for (let i = 0; i < 3; i++) {
+    try {
+      return JSON.parse(v);
+    } catch {
       try {
-        setMsg(JSON.parse(decodeURIComponent(decodeURIComponent(m.slice(9)))));
-      } catch {}
-      document.cookie = "sd_flash=; Max-Age=0; path=/";
+        v = decodeURIComponent(v);
+      } catch {
+        return null;
+      }
     }
-  }, []);
+  }
+  return null;
+}
+
+/**
+ * One-shot flash message set by server actions (cookie `sd_flash`).
+ * The server passes the cookie on every render (`raw`) so the message also appears after an action's
+ * soft redirect, not only on a full page load.
+ */
+export function Flash({ raw }: { raw?: string }) {
+  const [msg, setMsg] = useState<Msg | null>(null);
+  useEffect(() => {
+    const fromCookie = document.cookie.split("; ").find((c) => c.startsWith("sd_flash="))?.slice(9);
+    const value = raw || fromCookie;
+    if (!value) return;
+    const m = parse(value);
+    if (m?.message) setMsg(m);
+    document.cookie = "sd_flash=; Max-Age=0; path=/";
+  }, [raw]);
   if (!msg) return null;
   const ok = msg.kind === "ok";
   return (

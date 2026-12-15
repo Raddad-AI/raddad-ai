@@ -1,3 +1,4 @@
+import { syncDb } from "@/lib/remote";
 import Link from "next/link";
 import { requireUser, i18n } from "@/lib/session";
 import { custodyOf } from "@/lib/modules/custody";
@@ -6,7 +7,8 @@ import { PageHeader, Card, Req, Empty } from "@/components/ui";
 import { SBadge } from "../../assets/_shared";
 
 /** BR-09-07: the employee's confirmed, pending and returned custody with receipt downloads. */
-export default function MyCustody() {
+export default async function MyCustody() {
+  await syncDb();
   const user = requireUser();
   const { t, lang, calendar } = i18n();
   const list = custodyOf(user.id);

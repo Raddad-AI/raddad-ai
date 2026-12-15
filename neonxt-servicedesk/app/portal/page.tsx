@@ -1,9 +1,11 @@
+import { syncDb } from "@/lib/remote";
 import Link from "next/link";
 import { requireUser, i18n } from "@/lib/session";
 import { categories, visibleTemplates } from "@/lib/modules/catalog";
 import { PageHeader, Card, Req, Badge } from "@/components/ui";
 
-export default function Portal({ searchParams }: { searchParams: { q?: string } }) {
+export default async function Portal({ searchParams }: { searchParams: { q?: string } }) {
+  await syncDb();
   const user = requireUser("portal.use");
   const { t, lang } = i18n();
   const q = (searchParams.q ?? "").toLowerCase();

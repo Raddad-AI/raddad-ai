@@ -1,10 +1,12 @@
+import { syncDb } from "@/lib/remote";
 import Link from "next/link";
 import { requireUser, i18n, run, str, num } from "@/lib/session";
 import { assets, assetTypes, saveAssetType } from "@/lib/modules/assets";
 import { PageHeader, Card, Req, Badge, Field } from "@/components/ui";
 import { tr } from "../_shared";
 
-export default function AssetTypesPage() {
+export default async function AssetTypesPage() {
+  await syncDb();
   requireUser("asset.manage");
   const { t, lang } = i18n();
   async function create(fd: FormData) {

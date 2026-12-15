@@ -1,10 +1,12 @@
+import { syncDb } from "@/lib/remote";
 import { requireUser, i18n, run, str } from "@/lib/session";
 import { can } from "@/lib/rbac";
 import { vendors, saveVendor, setVendorActive, vendorTickets, contracts } from "@/lib/modules/vendors";
 import { PageHeader, Card, Badge, Req, Field } from "@/components/ui";
 import { VenTabs } from "@/app/licenses/_parts/LicTabs";
 
-export default function VendorsPage({ searchParams }: { searchParams: { edit?: string } }) {
+export default async function VendorsPage({ searchParams }: { searchParams: { edit?: string } }) {
+  await syncDb();
   const user = requireUser("vendor.view");
   const { t, lang } = i18n();
   const manage = can(user, "vendor.manage");

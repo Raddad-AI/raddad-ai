@@ -1,3 +1,4 @@
+import { syncDb } from "@/lib/remote";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { requireUser, i18n, run, str, num } from "@/lib/session";
@@ -12,7 +13,8 @@ import { audit } from "@/lib/audit";
 import { fmtDate, fmtMinutes, label } from "@/lib/i18n";
 import { PageHeader, Card, Badge, KV, Notice, Req, Empty } from "@/components/ui";
 
-export default function TaskDetail({ params }: { params: { id: string } }) {
+export default async function TaskDetail({ params }: { params: { id: string } }) {
+  await syncDb();
   const user = requireUser();
   const { t, lang, calendar } = i18n();
   const task = IT.getTask(params.id);

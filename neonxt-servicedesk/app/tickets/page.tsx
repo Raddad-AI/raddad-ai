@@ -1,3 +1,4 @@
+import { syncDb } from "@/lib/remote";
 import { requireUser, i18n } from "@/lib/session";
 import { queues, visibleTickets, stats, isActive } from "@/lib/modules/tickets";
 import { pendingFor } from "@/lib/modules/approvals";
@@ -11,7 +12,8 @@ import { redirect } from "next/navigation";
 
 type Q = { view?: string; q?: string; status?: string; priority?: string; kind?: string; filter?: string };
 
-export default function Tickets({ searchParams }: { searchParams: Q }) {
+export default async function Tickets({ searchParams }: { searchParams: Q }) {
+  await syncDb();
   const user = requireUser();
   if (!can(user, "ticket.work") && !can(user, "ticket.view.all")) redirect("/my-requests");
   const { t, lang, calendar } = i18n();

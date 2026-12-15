@@ -2,6 +2,8 @@
 import "@/lib/boot";
 import { receiveEmailApi } from "@/lib/modules/integrations";
 
+import { syncDb, flushDb } from "@/lib/remote";
+
 export const dynamic = "force-dynamic";
 
 export async function POST(req: Request) {
@@ -11,6 +13,8 @@ export async function POST(req: Request) {
   } catch {
     return Response.json({ error: "invalid JSON body" }, { status: 400 });
   }
+  await syncDb();
   const r = receiveEmailApi(req.headers.get("x-api-key"), body);
+  await flushDb();
   return Response.json(r.body, { status: r.status });
 }

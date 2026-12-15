@@ -1,3 +1,4 @@
+import { syncDb } from "@/lib/remote";
 import Link from "next/link";
 import { requireUser, i18n, run, str } from "@/lib/session";
 import { can } from "@/lib/rbac";
@@ -8,7 +9,8 @@ import { nowIso } from "@/lib/clock";
 import { PageHeader, Card, Req, Field, Empty, Notice } from "@/components/ui";
 import { lines, tr } from "../../assets/_shared";
 
-export default function NewHandover({ searchParams }: { searchParams: { branch?: string; employee?: string; ticket?: string } }) {
+export default async function NewHandover({ searchParams }: { searchParams: { branch?: string; employee?: string; ticket?: string } }) {
+  await syncDb();
   const user = requireUser("custody.manage");
   const { t, lang } = i18n();
   const branch = searchParams.branch ?? user.branchId;

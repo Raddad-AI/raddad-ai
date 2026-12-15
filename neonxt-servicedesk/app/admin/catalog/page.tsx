@@ -1,3 +1,4 @@
+import { syncDb } from "@/lib/remote";
 import Link from "next/link";
 import { requireUser, i18n, run, str } from "@/lib/session";
 import { categories, templates, createTemplate, createCategory, latestDraft } from "@/lib/modules/catalog";
@@ -5,7 +6,8 @@ import { teams } from "@/lib/directory";
 import { slaPolicies } from "@/lib/modules/sla";
 import { PageHeader, Card, Badge, Req } from "@/components/ui";
 
-export default function CatalogAdmin() {
+export default async function CatalogAdmin() {
+  await syncDb();
   requireUser("catalog.manage");
   const { t, lang } = i18n();
   const cats = categories();

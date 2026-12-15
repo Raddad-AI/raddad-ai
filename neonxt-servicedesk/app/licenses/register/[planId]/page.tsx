@@ -1,3 +1,4 @@
+import { syncDb } from "@/lib/remote";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { requireUser, i18n, run, str, num } from "@/lib/session";
@@ -9,7 +10,8 @@ import { contracts, licSettings } from "@/lib/modules/vendors";
 import { PageHeader, Card, Badge, Req, Field, KV, Stat } from "@/components/ui";
 import { LicTabs } from "../../_parts/LicTabs";
 
-export default function PlanPage({ params, searchParams }: { params: { planId: string }; searchParams: { show?: string } }) {
+export default async function PlanPage({ params, searchParams }: { params: { planId: string }; searchParams: { show?: string } }) {
+  await syncDb();
   const user = requireUser("license.view");
   const { t, lang, calendar } = i18n();
   const p = L.getPlan(params.planId);

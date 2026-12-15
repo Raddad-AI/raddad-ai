@@ -1,3 +1,4 @@
+import { syncDb } from "@/lib/remote";
 import { requireUser, i18n } from "@/lib/session";
 import { can } from "@/lib/rbac";
 import { fmtDate } from "@/lib/i18n";
@@ -13,7 +14,8 @@ const NAMES: Record<ReportKey, [string, string]> = {
   cost: ["التكلفة الشهرية والسنوية", "Monthly & annual cost"], renewals: ["التجديدات والالتزامات", "Renewals & obligations"], savings: ["الوفورات المحتملة", "Potential savings"],
 };
 
-export default function Reports({ searchParams }: { searchParams: { r?: string; by?: string; print?: string } }) {
+export default async function Reports({ searchParams }: { searchParams: { r?: string; by?: string; print?: string } }) {
+  await syncDb();
   const user = requireUser("license.view");
   const { t, lang, calendar } = i18n();
   const r = (REPORTS as readonly string[]).includes(searchParams.r ?? "") ? (searchParams.r as ReportKey) : "seats";

@@ -1,3 +1,4 @@
+import { syncDb } from "@/lib/remote";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { requireUser, i18n, run, str } from "@/lib/session";
@@ -8,7 +9,8 @@ import { label } from "@/lib/i18n";
 import { PageHeader, Card, Badge, KV, Req, Empty, Notice } from "@/components/ui";
 import { MapTree } from "../_tree";
 
-export default function CiDetail({ params }: { params: { id: string } }) {
+export default async function CiDetail({ params }: { params: { id: string } }) {
+  await syncDb();
   const user = requireUser("cmdb.view");
   const { t, lang } = i18n();
   const ci = M.getCi(params.id);

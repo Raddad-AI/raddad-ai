@@ -1,3 +1,4 @@
+import { syncDb } from "@/lib/remote";
 import Link from "next/link";
 import { notFound, redirect } from "next/navigation";
 import { requireUser, i18n, run, str, getLang } from "@/lib/session";
@@ -20,7 +21,8 @@ function done(m: string) {
 
 const FLOW = ["Open", "Investigating", "KnownError", "FixVerification", "Closed"];
 
-export default function ProblemDetail({ params }: { params: { id: string } }) {
+export default async function ProblemDetail({ params }: { params: { id: string } }) {
+  await syncDb();
   const user = requireUser();
   if (!P.canViewProblems(user)) redirect("/forbidden");
   const { t, lang, calendar } = i18n();

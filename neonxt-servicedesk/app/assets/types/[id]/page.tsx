@@ -1,3 +1,4 @@
+import { syncDb } from "@/lib/remote";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { requireUser, i18n, run, str, num } from "@/lib/session";
@@ -10,7 +11,8 @@ import { lines, tr } from "../../_shared";
 
 const FIELD_TYPES: FieldType[] = ["text", "textarea", "number", "date", "select", "multiselect", "checkbox", "email", "cidr"];
 
-export default function AssetTypeEdit({ params }: { params: { id: string } }) {
+export default async function AssetTypeEdit({ params }: { params: { id: string } }) {
+  await syncDb();
   requireUser("asset.manage");
   const { t, lang } = i18n();
   const ty = getAssetType(params.id);

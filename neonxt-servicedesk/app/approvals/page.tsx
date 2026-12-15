@@ -1,3 +1,4 @@
+import { syncDb } from "@/lib/remote";
 import Link from "next/link";
 import { requireUser, i18n, run, str } from "@/lib/session";
 import { pendingFor, decide, delegations, addDelegation, actingFor, approvalRuns } from "@/lib/modules/approvals";
@@ -7,7 +8,8 @@ import { fmtDate } from "@/lib/i18n";
 import { PageHeader, Card, Badge, Empty, Req } from "@/components/ui";
 import { nowIso } from "@/lib/clock";
 
-export default function Approvals() {
+export default async function Approvals() {
+  await syncDb();
   const user = requireUser("approval.decide");
   const { t, lang, calendar } = i18n();
   const pending = pendingFor(user);

@@ -1,3 +1,4 @@
+import { syncDb } from "@/lib/remote";
 import Link from "next/link";
 import { redirect } from "next/navigation";
 import { requireUser, i18n, run, str, num } from "@/lib/session";
@@ -11,7 +12,8 @@ import type { Task } from "@/lib/types";
 type SP = { tab?: string; edit?: string; from?: string; to?: string; teamId?: string; userId?: string; recordType?: string };
 const RECORD_TYPES = ["ticket", "task", "project", "meeting", "other"];
 
-export default function TasksPage({ searchParams }: { searchParams: SP }) {
+export default async function TasksPage({ searchParams }: { searchParams: SP }) {
+  await syncDb();
   const user = requireUser();
   if (!can(user, "task.work") && !can(user, "itask.manage")) redirect("/forbidden");
   const { t, lang, calendar } = i18n();

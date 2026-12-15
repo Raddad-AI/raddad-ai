@@ -1,9 +1,11 @@
+import { syncDb } from "@/lib/remote";
 import { requireUser, i18n } from "@/lib/session";
 import { queues } from "@/lib/modules/tickets";
 import { PageHeader, Card, Req } from "@/components/ui";
 import { TicketTable } from "@/components/TicketTable";
 
-export default function MyRequests() {
+export default async function MyRequests() {
+  await syncDb();
   const user = requireUser("portal.use");
   const { t, lang, calendar } = i18n();
   const list = queues(user).myRequests.sort((a, b) => b.createdAt.localeCompare(a.createdAt));

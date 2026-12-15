@@ -1,3 +1,4 @@
+import { syncDb } from "@/lib/remote";
 import Link from "next/link";
 import { requireUser, i18n } from "@/lib/session";
 import { can } from "@/lib/rbac";
@@ -9,7 +10,8 @@ import { userName } from "@/lib/directory";
 import { PageHeader, Card, Stat, Badge, Empty, Req, Tabs } from "@/components/ui";
 import { TERMINAL_STATUSES } from "@/lib/types";
 
-export default function Incidents({ searchParams }: { searchParams: { view?: string; q?: string } }) {
+export default async function Incidents({ searchParams }: { searchParams: { view?: string; q?: string } }) {
+  await syncDb();
   const user = requireUser();
   if (!can(user, "incident.manage") && !can(user, "ticket.view.all")) redirect("/forbidden");
   const { t, lang, calendar } = i18n();

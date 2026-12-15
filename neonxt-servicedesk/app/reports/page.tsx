@@ -1,3 +1,4 @@
+import { syncDb } from "@/lib/remote";
 import Link from "next/link";
 import { redirect } from "next/navigation";
 import { requireUser, i18n } from "@/lib/session";
@@ -6,7 +7,8 @@ import { fmtMinutes } from "@/lib/i18n";
 import { dashboard, drill, monthPeriod, listSavedReports, defToQuery } from "@/lib/modules/reports";
 import { PageHeader, Card, Stat, Req, Empty } from "@/components/ui";
 
-export default function Reports({ searchParams }: { searchParams: { from?: string; to?: string } }) {
+export default async function Reports({ searchParams }: { searchParams: { from?: string; to?: string } }) {
+  await syncDb();
   const user = requireUser();
   if (!can(user, "reports.view.own") && !can(user, "reports.view")) redirect("/forbidden");
   const { t, lang } = i18n();

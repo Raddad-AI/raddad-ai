@@ -1,3 +1,4 @@
+import { syncDb } from "@/lib/remote";
 import Link from "next/link";
 import { requireUser, i18n, run, str, num } from "@/lib/session";
 import { can } from "@/lib/rbac";
@@ -11,7 +12,8 @@ import { LicTabs } from "../_parts/LicTabs";
 
 const multi = (fd: FormData, k: string) => fd.getAll(k).filter((x) => typeof x === "string" && x) as string[];
 
-export default function CatalogAdmin({ searchParams }: { searchParams: { plan?: string } }) {
+export default async function CatalogAdmin({ searchParams }: { searchParams: { plan?: string } }) {
+  await syncDb();
   const user = requireUser("license.view");
   const { t, lang } = i18n();
   const manage = can(user, "license.catalog.manage");

@@ -1,3 +1,4 @@
+import { syncDb } from "@/lib/remote";
 import { requireUser, i18n } from "@/lib/session";
 import { can } from "@/lib/rbac";
 import { fmtDate } from "@/lib/i18n";
@@ -7,7 +8,8 @@ import { PageHeader, Card, Badge, Req, Empty } from "@/components/ui";
 
 const short = (v: any) => (v === undefined ? "—" : JSON.stringify(v).slice(0, 120));
 
-export default function Audit({ searchParams }: { searchParams: AuditFilter }) {
+export default async function Audit({ searchParams }: { searchParams: AuditFilter }) {
+  await syncDb();
   const user = requireUser("audit.view");
   const { t, lang, calendar } = i18n();
   const f: AuditFilter = Object.fromEntries(Object.entries(searchParams).filter(([k, v]) => ["actor", "action", "entityType", "entityId", "result", "from", "to"].includes(k) && v)) as AuditFilter;

@@ -1,3 +1,4 @@
+import { syncDb } from "@/lib/remote";
 import { requireUser, i18n, run } from "@/lib/session";
 import { col, persist } from "@/lib/db";
 import { nowIso } from "@/lib/clock";
@@ -5,7 +6,8 @@ import type { Notification } from "@/lib/types";
 import { fmtDate } from "@/lib/i18n";
 import { PageHeader, Card, Empty, Badge } from "@/components/ui";
 
-export default function Notifications() {
+export default async function Notifications() {
+  await syncDb();
   const user = requireUser();
   const { t, lang, calendar } = i18n();
   const list = col<Notification>("notifications").filter((n) => n.toUserId === user.id).sort((a, b) => b.createdAt.localeCompare(a.createdAt)).slice(0, 100);

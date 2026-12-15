@@ -1,3 +1,4 @@
+import { syncDb } from "@/lib/remote";
 import { requireUser, i18n, run, str, num } from "@/lib/session";
 import { approvalRules, saveRule, delegations } from "@/lib/modules/approvals";
 import { userName } from "@/lib/directory";
@@ -5,7 +6,8 @@ import { fmtDate } from "@/lib/i18n";
 import { PageHeader, Card, Badge, Req } from "@/components/ui";
 
 /** Approval matrix (BR-04-01): ordered, versioned rules with stages (all/any/count), deadlines and escalation. */
-export default function ApprovalRulesAdmin({ searchParams }: { searchParams: { edit?: string } }) {
+export default async function ApprovalRulesAdmin({ searchParams }: { searchParams: { edit?: string } }) {
+  await syncDb();
   requireUser("approval.rules.manage");
   const { t, lang, calendar } = i18n();
   const rules = [...approvalRules()].sort((a, b) => a.order - b.order);

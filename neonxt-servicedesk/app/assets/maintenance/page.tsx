@@ -1,3 +1,4 @@
+import { syncDb } from "@/lib/remote";
 import Link from "next/link";
 import { requireUser, i18n } from "@/lib/session";
 import { getAsset, maintenanceReport, al } from "@/lib/modules/assets";
@@ -6,7 +7,8 @@ import { fmtDate, fmtMoney } from "@/lib/i18n";
 import { PageHeader, Card, Req, Stat, Empty } from "@/components/ui";
 import { SBadge } from "../_shared";
 
-export default function MaintenancePage({ searchParams }: { searchParams: { from?: string; to?: string; branch?: string } }) {
+export default async function MaintenancePage({ searchParams }: { searchParams: { from?: string; to?: string; branch?: string } }) {
+  await syncDb();
   const user = requireUser("asset.view");
   const { t, lang, calendar } = i18n();
   const { rows, total } = maintenanceReport(user, searchParams);

@@ -1,3 +1,4 @@
+import { syncDb } from "@/lib/remote";
 import { requireUser, i18n, run, str } from "@/lib/session";
 import { getSettings } from "@/lib/settings";
 import { fmtDate } from "@/lib/i18n";
@@ -5,7 +6,8 @@ import { userName } from "@/lib/directory";
 import { advanceRelease, approveRelease, createRelease, recordReleaseTest, recoveryDrill, releaseTests, releases, runSecurityChecks } from "@/lib/modules/admin";
 import { PageHeader, Card, Badge, Req, Notice, Field, KV } from "@/components/ui";
 
-export default function Release() {
+export default async function Release() {
+  await syncDb();
   requireUser("admin.release");
   const { t, lang, calendar } = i18n();
   const g = getSettings().releaseGate;

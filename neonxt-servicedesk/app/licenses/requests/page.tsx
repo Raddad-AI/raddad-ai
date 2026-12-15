@@ -1,3 +1,4 @@
+import { syncDb } from "@/lib/remote";
 import Link from "next/link";
 import { redirect } from "next/navigation";
 import { requireUser, i18n } from "@/lib/session";
@@ -9,7 +10,8 @@ import { visibleTemplates } from "@/lib/modules/catalog";
 import { PageHeader, Card, Badge, Req, Empty } from "@/components/ui";
 import { LicTabs } from "../_parts/LicTabs";
 
-export default function Requests({ searchParams }: { searchParams: { status?: string } }) {
+export default async function Requests({ searchParams }: { searchParams: { status?: string } }) {
+  await syncDb();
   const user = requireUser();
   if (!can(user, "license.request") && !can(user, "license.view")) redirect("/forbidden");
   const { t, lang, calendar } = i18n();

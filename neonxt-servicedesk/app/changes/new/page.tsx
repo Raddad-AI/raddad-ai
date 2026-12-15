@@ -1,9 +1,11 @@
+import { syncDb } from "@/lib/remote";
 import Link from "next/link";
 import { requireUser, i18n } from "@/lib/session";
 import { requestableTypes, typeVersion } from "@/lib/modules/changes";
 import { PageHeader, Card, Badge, Empty, Req } from "@/components/ui";
 
-export default function NewChange() {
+export default async function NewChange() {
+  await syncDb();
   const user = requireUser("change.request");
   const { t, lang } = i18n();
   const list = requestableTypes(user);
