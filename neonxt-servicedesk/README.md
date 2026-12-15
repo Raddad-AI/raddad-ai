@@ -83,3 +83,7 @@ On Vercel the data store lives in `/tmp/neonxt-data` (override with `SD_DATA_DIR
 Live demo: https://neonxt-servicedesk.netlify.app
 
 `netlify.toml` builds with `npm run build` and the official `@netlify/plugin-nextjs` runtime. Connect the repository in Netlify with **Base directory** `neonxt-servicedesk`, or deploy manually with the Netlify CLI from this folder. On Netlify the data store lives in `/tmp/neonxt-data` (ephemeral, re-seeded on cold starts) — demo only.
+
+## End-to-end tests
+
+See `e2e/README.md`: 12 workflows / 54 steps and a link crawl, runnable locally or against the live demo.
