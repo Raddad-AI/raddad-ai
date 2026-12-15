@@ -51,8 +51,11 @@ const OPEN: CustodyStatus[] = ["Reserved", "Pending", "Confirmed"];
 export const isOpen = (c: Custody) => OPEN.includes(c.status);
 const sha = (s: string) => crypto.createHash("sha256").update(s).digest("hex");
 
-/** Demo deployments have no real mail/SMS gateway: show the issued code to the employee. Set SD_DEMO_OTP=0 to disable. */
-export const demoOtpVisible = () => process.env.SD_DEMO_OTP !== "0";
+/**
+ * Public demo only (no real mail/SMS gateway): keep the issued code so the employee can see it on screen.
+ * Off unless SD_DEMO_OTP=1 at build time; production keeps the OTP as a hash only (BR-09-10).
+ */
+export const demoOtpVisible = () => process.env.SD_DEMO_OTP === "1";
 
 /** Dev-only OTP outbox (never persisted, never shown in production). */
 const g = globalThis as any;

@@ -4,6 +4,8 @@
 
 [build.environment]
   NODE_VERSION = "20"
+  # Public demo: show custody verification codes on screen (there is no real email/SMS gateway).
+  SD_DEMO_OTP = "1"
 
 [[plugins]]
   package = "@netlify/plugin-nextjs"
